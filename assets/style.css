@@ -206,7 +206,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 .terminal-bar-tools button,#terminal-run{border:none;background:transparent;color:var(--meta);font:11px/1.5 ui-monospace,"SF Mono",Menlo,monospace;padding:3px 5px;border-radius:5px}
 .terminal-bar-tools button:hover,#terminal-run:hover{background:var(--hover);color:var(--text)}
 .terminal-bar-tools kbd,.terminal-footnote kbd{font:inherit;padding:0 4px;border:1px solid var(--line);border-radius:4px;color:var(--muted)}
-.terminal-screen{height:clamp(260px,46vh,370px);overflow:auto;overscroll-behavior:contain;padding:17px 18px 11px;background-image:linear-gradient(to right,color-mix(in srgb,var(--line) 12%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--line) 10%,transparent) 1px,transparent 1px);background-size:28px 28px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.terminal-screen{height:clamp(260px,46vh,370px);overflow:auto;overscroll-behavior:auto;padding:17px 18px 11px;background-image:linear-gradient(to right,color-mix(in srgb,var(--line) 12%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--line) 10%,transparent) 1px,transparent 1px);background-size:28px 28px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .terminal-welcome{padding:0 0 14px;border-bottom:1px dashed var(--line);margin-bottom:12px}
 .term-brand{color:var(--accent);font-size:13px;font-weight:650;letter-spacing:.09em;margin-bottom:5px}
 .term-subtle{color:var(--meta);margin-top:5px}.term-heading{font-weight:650;color:var(--text);margin:7px 0}
