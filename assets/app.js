@@ -63,19 +63,15 @@
  document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();if(!dialog.open)open()}});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sidebar.classList.contains("open")){sidebar.classList.remove("open");menu.setAttribute("aria-expanded","false")}})
  document.querySelectorAll(".prose pre").forEach(pre=>{const b=document.createElement("button");b.className="copy";b.textContent="复制";b.onclick=async()=>{const text=pre.querySelector("code")?.textContent||"";try{await navigator.clipboard.writeText(text);b.textContent="已复制"}catch{const range=document.createRange();range.selectNodeContents(pre.querySelector("code"));const s=getSelection();s.removeAllRanges();s.addRange(range);b.textContent="已选中"}setTimeout(()=>b.textContent="复制",1500)};pre.append(b)});
- const terminal=$("#terminal-input"), terminalOut=$("#terminal-output");
- if(terminal){terminal.addEventListener("keydown",e=>{
-   if(e.key!=="Enter")return;
-   const command=terminal.value.trim();
-   const routes={"cd home":"index.html","cd notes":"notes.html","ls notes":"notes.html","cd roadmap":"roadmap.html","cd projects":"index.html#projects","cd about":"index.html#about"};
-   if(routes[command]){location.href=document.body.dataset.base+routes[command];return}
-   if(command.startsWith("search ")){open(command.slice(7));return}
-   terminalOut.hidden=false;
-   if(command==="help"||!command)terminalOut.textContent="help          查看命令\nls notes      打开技术笔记\ncd roadmap    打开学习路线图\ncd projects   查看工程项目\ncd about      关于我\nsearch <词>   搜索全站笔记";
-   else if(command==="ls")terminalOut.textContent="notes/   roadmap/   projects/   about/";
-   else if(command==="clear"){terminalOut.hidden=true;terminal.value="";}
-   else terminalOut.textContent="不支持该命令。输入 help 查看可用命令。";
- });}
+ if(window.initSiteTerminal)window.initSiteTerminal({loadIndex,rank,openSearch:open,themeToggle:()=>$("#theme").click()});
+ const shellOpen=$("#shell-open");
+ const openTerminal=()=>{if($("#terminal-focus"))$("#terminal-focus").click();else location.assign(document.body.dataset.base+"index.html#site-terminal")};
+ if(shellOpen)shellOpen.onclick=openTerminal;
+ if($("#terminal-focus")&&location.hash==="#site-terminal")openTerminal();
+ if(!$("#terminal-focus"))document.addEventListener("keydown",e=>{
+   if(e.key==="`"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&!e.target.closest?.("input,textarea,[contenteditable],dialog")){e.preventDefault();openTerminal()}
+ });
+
  const cards=[...document.querySelectorAll(".note-card")];
  if(cards.length){
    const scopes=[...document.querySelectorAll(".scope")],filters=[...document.querySelectorAll(".filter")];
