@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="需要复习的题 · 按解题时遇到的问题查找。 栈顶连续合并 来源： P14064 小红的茶杯 什么时候用？ 题目要求按顺序加入元素，只有末尾连续的一段可以合并，合并结果还会参与下一轮。用列表右端做栈顶，每次加入后用 while 检查到无法合并为止。 需要做什么 Python 写法 注意点 读栈顶 top = s"><meta property="og:title" content="刷题技巧 · Mersolceil"><meta property="og:description" content="需要复习的题 · 按解题时遇到的问题查找。 栈顶连续合并 来源： P14064 小红的茶杯 什么时候用？ 题目要求按顺序加入元素，只有末尾连续的一段可以合并，合并结果还会参与下一轮。用列表右端做栈顶，每次加入后用 while 检查到无法合并为止。 需要做什么 Python 写法 注意点 读栈顶 top = s"><meta property="og:type" content="article"><link rel="canonical" href="https://mersolceil.github.io/notes/15d8eeb7bcf658.html"><meta property="og:url" content="https://mersolceil.github.io/notes/15d8eeb7bcf658.html"><meta property="og:image" content="https://mersolceil.github.io/assets/profile-avatar.jpg"><script>try{document.documentElement.dataset.theme=localStorage.getItem('mersolceil-theme-v2')||'dark'}catch(e){}</script><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><meta name="robots" content="index,follow"><meta name="referrer" content="no-referrer"><title>刷题技巧 · Mersolceil</title><link rel="stylesheet" href="../assets/style.css?v=ad1bc8bf2a"><script src="../assets/app.js?v=85d35c5b76" defer></script></head>
+<body data-base="../" data-search-index="../assets/search-index.js?v=3f7ae49882" class="page-reader"><header><div class="header-inner"><a class="wordmark" href="../index.html">Mersolceil</a><nav><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></nav><div class="tools"><button id="search-open" aria-label="搜索笔记"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="theme" aria-label="切换主题">☼</button><button id="menu" aria-label="目录" aria-expanded="false">☰</button></div></div></header>
+<aside class="sidebar" id="sidebar" aria-label="移动导航"><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></aside><div class="layout reader"><main id="main"><div class="breadcrumb"><a href="../notes.html">‹ Notes</a> / <a href="../notes.html?scope=personal&amp;category=algorithms">算法与数据结构</a></div><article><div class="tag-row article-tags"><span>算法与数据结构</span><span>Note</span></div><h1>刷题技巧</h1><p class="article-meta">Mersolceil · 算法与数据结构</p><details class="mobile-outline"><summary>本页目录与反向链接</summary><a class="toc-h2" href="#%E6%A0%88%E9%A1%B6%E8%BF%9E%E7%BB%AD%E5%90%88%E5%B9%B6">栈顶连续合并</a><a class="toc-h2" href="#%E6%8B%AC%E5%8F%B7%E5%8C%B9%E9%85%8D">括号匹配</a><a class="toc-h2" href="#%E6%8C%89%E8%BE%93%E5%85%A5%E6%A0%BC%E5%BC%8F%E9%80%89%E8%AF%BB%E5%8F%96%E6%96%B9%E5%BC%8F">按输入格式选读取方式</a><a class="toc-h2" href="#%E6%95%B0%E4%BD%8D%E4%B8%8E%E6%95%B4%E6%95%B0%E8%BF%90%E7%AE%97">数位与整数运算</a><a class="toc-h2" href="#%E6%95%B0%E7%BB%84%E5%92%8C%E7%9F%A9%E9%98%B5%E7%9A%84%E4%B8%8B%E6%A0%87">数组和矩阵的下标</a><a class="toc-h2" href="#%E6%8F%92%E5%85%A5%E5%AD%97%E7%AC%A6%E4%B8%B2%E4%B8%8E%E5%88%A4%E6%96%AD%E5%9B%9E%E6%96%87">插入字符串与判断回文</a><a class="toc-h2" href="#%E6%A0%88%E9%A1%B6%E4%B8%89%E8%BF%9E%E6%B6%88%E9%99%A4">栈顶三连消除</a><a class="toc-h2" href="#%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6%E6%95%B0%E4%BD%8D%E5%92%8C%E4%B8%8E%E5%8D%95%E8%B0%83%E6%A0%88">十六进制数位和与单调栈</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li><a href="c7b452774041b5.html">P14064【栈3】小红的茶杯</a></li><li><a href="dac1d0868861a6.html">P14081【栈2】消消乐</a></li><li><a href="f1987f0d1c88cd.html">算法题复习清单</a></li></ul></details><div class="prose"><p><a href="f1987f0d1c88cd.html">需要复习的题</a> · 按解题时遇到的问题查找。</p>
+<h2 id="栈顶连续合并">栈顶连续合并</h2>
+<p>来源：<a href="c7b452774041b5.html">P14064 小红的茶杯</a></p>
+<p><strong>什么时候用？</strong> 题目要求按顺序加入元素，只有末尾连续的一段可以合并，合并结果还会参与下一轮。用列表右端做栈顶，每次加入后用 while 检查到无法合并为止。</p>
+<table>
+<thead>
+<tr>
+<th>需要做什么</th>
+<th>Python 写法</th>
+<th>注意点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读栈顶</td>
+<td><code>top = stack[-1]</code></td>
+<td>先确认栈非空</td>
+</tr>
+<tr>
+<td>从栈顶下面扫到栈底</td>
+<td><code>range(len(stack)-2, -1, -1)</code></td>
+<td>起点跳过栈顶，终点保证扫到 0</td>
+</tr>
+<tr>
+<td>删除从 i 开始的整段</td>
+<td><code>del stack[i:]</code></td>
+<td>先确定匹配，再删除，包含旧栈顶</td>
+</tr>
+<tr>
+<td>从顶到底输出</td>
+<td><code>print(*reversed(stack))</code></td>
+<td>解包后按空格分隔</td>
+</tr>
+</tbody>
+</table>
+<p><strong>何时能提前停止累加？</strong> 本题的数全为正，越加越大。刚好相等就合并，超过目标就停止。若允许负数，这个判断会漏解，例如目标为 5，先加 7 再加 −2 就能得到 5。</p>
+<p><strong>怎样检查是否漏了连锁反应？</strong> 用 <code>8 4 2 1 1</code> 手推。最后一个 1 让栈顶依次变成 2、4、8、16。只用一次 if 会停在第一步。</p>
+<h2 id="括号匹配">括号匹配</h2>
+<p>来源：P14080 合法括号判断。读括号时，用栈保存还没匹配的左括号。遇到右括号先检查空栈，再弹出一个。最后还要确认栈为空。只有一种括号时，记录栈大小即可，遇到左括号加 1，右括号减 1。中途不能为负，最后必须为 0。用 <code>)(</code> 检查顺序，用 <code>(()</code> 检查剩余。</p>
+<h2 id="按输入格式选读取方式">按输入格式选读取方式</h2>
+<p>来源：P14069 与多行求和练习。ACM 模式要自己读入并 print 输出。</p>
+<ul>
+<li>一行两个整数用 <code>a, b = map(int, input().split())</code>。一行数量未知时用 <code>nums = list(map(int, input().split()))</code>。</li>
+<li>空格、Tab、换行都能用 <code>.split()</code> 分割。若每行要分别求和，保留行边界。若全文件只求一个和，可用 <code>sum(map(int, sys.stdin.read().split()))</code>。</li>
+<li>逗号、分号和空白混用时，可用 <code>[int(x) for x in re.split(r'[,;\s]+', s) if x]</code>，先导入 re。</li>
+</ul>
+<pre><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdin</span><span class="p">:</span>  <span class="c1"># 一直读到 EOF</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">())))</span>
+</code></pre>
+<h2 id="数位与整数运算">数位与整数运算</h2>
+<p>来源：P14074 塔子哥的数数题、字符串重复练习。</p>
+<ul>
+<li>正整数的个位是 <code>x % 10</code>，去掉个位用 <code>x // 10</code>。逐位求和可写 <code>sum(map(int, str(x)))</code>。例如 195 的数位和是 15，个位与 195 的个位相同。</li>
+<li>字符串重复次数必须是整数。即使整除，<code>6 / 2</code> 也是浮点数 3.0。对非空字符串 a，判断 b 是否由 a 重复得到可写 <code>a * (len(b) // len(a)) == b</code>。</li>
+</ul>
+<h2 id="数组和矩阵的下标">数组和矩阵的下标</h2>
+<p>来源：P14075、P14076、P14077 最大值查询。</p>
+<ul>
+<li>要找所有最大值下标，先算 <code>v = max(arr)</code>，再写 <code>[i for i, x in enumerate(arr) if x == v]</code>。<code>.index(v)</code> 只能找到第一个。</li>
+<li>题目从 1 开始的闭区间 [l, r]，对应 Python 切片 <code>arr[l-1:r]</code>。要保留题目的原始编号，用 <code>enumerate(arr[l-1:r], start=l)</code>。每次查询重新创建答案列表，最后用 <code>print(*ans)</code>。</li>
+<li>二维矩阵先按行读入。行、列各自转换一次下标。下例中 x 表示行，y 表示列。</li>
+</ul>
+<pre><code class="language-python"><span class="n">n</span><span class="p">,</span> <span class="n">m</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+<span class="n">matrix</span> <span class="o">=</span> <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())):</span>
+    <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span><span class="p">,</span> <span class="n">x2</span><span class="p">,</span> <span class="n">y2</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">matrix</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">y1</span><span class="o">-</span><span class="mi">1</span><span class="p">:</span><span class="n">y2</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">x1</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">x2</span><span class="p">)))</span>
+</code></pre>
+<h2 id="插入字符串与判断回文">插入字符串与判断回文</h2>
+<p>来源：P14079 字符串插入问题。长度为 n 的字符串有 n+1 个插入点，最后一个在末尾。下面的 else 与 for 对齐，所有位置都试完且没有 break 才会输出 NO。</p>
+<pre><code class="language-python"><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">a</span><span class="p">[:</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">b</span> <span class="o">+</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">:]</span>
+    <span class="k">if</span> <span class="n">s</span> <span class="o">==</span> <span class="n">s</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"YES"</span><span class="p">)</span>
+        <span class="k">break</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"NO"</span><span class="p">)</span>
+</code></pre>
+<h2 id="栈顶三连消除">栈顶三连消除</h2>
+<p>来源：P14081 消消乐。每次读入前，栈里已经没有三连。新数字只能在末尾凑成三连，所以直接比较它和栈顶两个数。</p>
+<pre><code class="language-python"><span class="n">nums</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
+<span class="n">stack</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">stack</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">stack</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="n">stack</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">c</span><span class="p">:</span>
+        <span class="k">del</span> <span class="n">stack</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]</span>  <span class="c1"># c 还没入栈，两个旧数和 c 一起消失</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">stack</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="o">*</span><span class="n">stack</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">([])</span>
+</code></pre>
+<p><strong>为什么不单独记 state？</strong> 用两组反例检查标记是否与栈同步。</p>
+<ul>
+<li>换数字时，<code>1 1 2 2</code> 读到第一个 2 后，旧标记仍为 1，会误删 1 和 2。正确结果是原样保留。</li>
+<li>消除后，<code>1 1 2 2 2 1</code> 消掉三个 2 会露出两个 1。即使修好了换数字时的重置，此时把标记清零也会漏消。正确结果是 <code>[]</code>。</li>
+</ul>
+<p><strong>为什么只用 if？</strong> 三连消失后只剩原栈的一个前缀，其中没有三连。后面的数读进来时自然会继续检查。对照 <a href="c7b452774041b5.html">P14064 小红的茶杯</a>，合并会产生一个新数字，才需要立即用 while 再判断。每个数最多入栈、出栈各一次，时间 O(n)，空间 O(n)。</p>
+<h2 id="十六进制数位和与单调栈">十六进制数位和与单调栈</h2>
+<p>来源：P14063 十六进制权重数组分析。看到“右边第一个严格更大”，可以从左往右扫描，用栈保存还在等答案的下标。</p>
+<p><strong>拆位</strong>　沿用 <a href="15d8eeb7bcf658.html#%E6%95%B0%E4%BD%8D%E4%B8%8E%E6%95%B4%E6%95%B0%E8%BF%90%E7%AE%97">#数位与整数运算</a> 的方法，把 10 换成 16。26 除以 16 商 1 余 10，十六进制为 1A，负荷为 11。输入本身按十进制读。0 不进入循环，负荷自然为 0。</p>
+<pre><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">weight</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="n">x</span><span class="p">:</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">x</span> <span class="o">%</span> <span class="mi">16</span>
+        <span class="n">x</span> <span class="o">//=</span> <span class="mi">16</span>
+    <span class="k">return</span> <span class="n">total</span>
+
+<span class="n">m</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">())</span>
+<span class="n">v</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
+<span class="n">w</span> <span class="o">=</span> <span class="p">[</span><span class="n">weight</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">v</span><span class="p">]</span>
+<span class="n">ans</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">m</span>
+<span class="n">stack</span> <span class="o">=</span> <span class="p">[]</span>
+
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>
+    <span class="k">while</span> <span class="n">stack</span> <span class="ow">and</span> <span class="n">w</span><span class="p">[</span><span class="n">stack</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="o">&lt;</span> <span class="n">w</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+        <span class="n">j</span> <span class="o">=</span> <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+        <span class="n">ans</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="n">i</span>
+    <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="o">*</span><span class="n">ans</span><span class="p">)</span>
+</code></pre>
+<p><strong>为什么是最近的？</strong> 从栈底到栈顶，负荷单调不增。若栈顶都不小于当前负荷，下面的也不小于它。下标 j 留到 i 才弹出，说明中间没有更大的负荷，否则 j 早已出栈。</p>
+<p><strong>易错点</strong>　用 <code>13 6 6 40 2</code> 手推。两个 6 相等，都要保留，所以条件用 &lt;。40 的负荷为 10，能同时解决两个 6，所以用 while。13 的负荷仍更大，继续等待。每个下标最多进出各一次，每个数至多 8 个十六进制位，本题时间 O(m)，额外空间 O(m)。</p>
+<p><strong>自测</strong>　输入序列 <code>1 16 2</code>，为什么答案是 <code>2 2 -1</code>？提示：16 写成十六进制是 10。</p>
+</div></article></main><aside class="right"><div class="outline"><div class="sidebar-label">ON THIS PAGE</div><a class="toc-h2" href="#%E6%A0%88%E9%A1%B6%E8%BF%9E%E7%BB%AD%E5%90%88%E5%B9%B6">栈顶连续合并</a><a class="toc-h2" href="#%E6%8B%AC%E5%8F%B7%E5%8C%B9%E9%85%8D">括号匹配</a><a class="toc-h2" href="#%E6%8C%89%E8%BE%93%E5%85%A5%E6%A0%BC%E5%BC%8F%E9%80%89%E8%AF%BB%E5%8F%96%E6%96%B9%E5%BC%8F">按输入格式选读取方式</a><a class="toc-h2" href="#%E6%95%B0%E4%BD%8D%E4%B8%8E%E6%95%B4%E6%95%B0%E8%BF%90%E7%AE%97">数位与整数运算</a><a class="toc-h2" href="#%E6%95%B0%E7%BB%84%E5%92%8C%E7%9F%A9%E9%98%B5%E7%9A%84%E4%B8%8B%E6%A0%87">数组和矩阵的下标</a><a class="toc-h2" href="#%E6%8F%92%E5%85%A5%E5%AD%97%E7%AC%A6%E4%B8%B2%E4%B8%8E%E5%88%A4%E6%96%AD%E5%9B%9E%E6%96%87">插入字符串与判断回文</a><a class="toc-h2" href="#%E6%A0%88%E9%A1%B6%E4%B8%89%E8%BF%9E%E6%B6%88%E9%99%A4">栈顶三连消除</a><a class="toc-h2" href="#%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6%E6%95%B0%E4%BD%8D%E5%92%8C%E4%B8%8E%E5%8D%95%E8%B0%83%E6%A0%88">十六进制数位和与单调栈</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li><a href="c7b452774041b5.html">P14064【栈3】小红的茶杯</a></li><li><a href="dac1d0868861a6.html">P14081【栈2】消消乐</a></li><li><a href="f1987f0d1c88cd.html">算法题复习清单</a></li></ul></div></aside></div>
+<footer><span>© 2026 Mersolceil</span><span>Built with Markdown · <a href="https://github.com/Mersolceil">GitHub</a></span></footer>
+<dialog id="search"><div class="search-head"><input id="query" aria-label="搜索关键词" placeholder="搜索标题或正文…"><button id="search-close" aria-label="关闭搜索">Esc</button></div><div id="results"></div></dialog></body></html>

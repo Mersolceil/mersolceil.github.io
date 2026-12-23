@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="需要复习的题 · 栈顶三连消除 · #算法/栈 核心问题 用栈处理逐个到达的整数：连续三个相同的数相遇时消除它们。学习重点是保持栈顶状态与真实栈内容一致，以及验证消除后重新暴露的元素。完整题目及输入输出约定见 CodeFun2000 P14081 。 我的错误解法 我用 state == 1 表示栈顶两个数相"><meta property="og:title" content="P14081【栈2】消消乐 · Mersolceil"><meta property="og:description" content="需要复习的题 · 栈顶三连消除 · #算法/栈 核心问题 用栈处理逐个到达的整数：连续三个相同的数相遇时消除它们。学习重点是保持栈顶状态与真实栈内容一致，以及验证消除后重新暴露的元素。完整题目及输入输出约定见 CodeFun2000 P14081 。 我的错误解法 我用 state == 1 表示栈顶两个数相"><meta property="og:type" content="article"><link rel="canonical" href="https://mersolceil.github.io/notes/dac1d0868861a6.html"><meta property="og:url" content="https://mersolceil.github.io/notes/dac1d0868861a6.html"><meta property="og:image" content="https://mersolceil.github.io/assets/profile-avatar.jpg"><script>try{document.documentElement.dataset.theme=localStorage.getItem('mersolceil-theme-v2')||'dark'}catch(e){}</script><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><meta name="robots" content="index,follow"><meta name="referrer" content="no-referrer"><title>P14081【栈2】消消乐 · Mersolceil</title><link rel="stylesheet" href="../assets/style.css?v=ad1bc8bf2a"><script src="../assets/app.js?v=85d35c5b76" defer></script></head>
+<body data-base="../" data-search-index="../assets/search-index.js?v=3f7ae49882" class="page-reader"><header><div class="header-inner"><a class="wordmark" href="../index.html">Mersolceil</a><nav><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></nav><div class="tools"><button id="search-open" aria-label="搜索笔记"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="theme" aria-label="切换主题">☼</button><button id="menu" aria-label="目录" aria-expanded="false">☰</button></div></div></header>
+<aside class="sidebar" id="sidebar" aria-label="移动导航"><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></aside><div class="layout reader"><main id="main"><div class="breadcrumb"><a href="../notes.html">‹ Notes</a> / <a href="../notes.html?scope=personal&amp;category=algorithms">算法与数据结构</a></div><article><div class="tag-row article-tags"><span>算法与数据结构</span><span>Note</span></div><h1>P14081【栈2】消消乐</h1><p class="article-meta">Mersolceil · 算法与数据结构 · <a href="https://codefun2000.com/ide/P14081">来源</a></p><details class="mobile-outline"><summary>本页目录与反向链接</summary><a class="toc-h2" href="#%E6%A0%B8%E5%BF%83%E9%97%AE%E9%A2%98">核心问题</a><a class="toc-h2" href="#%E6%88%91%E7%9A%84%E9%94%99%E8%AF%AF%E8%A7%A3%E6%B3%95">我的错误解法</a><a class="toc-h2" href="#%E5%87%BA%E9%94%99%E5%8E%9F%E5%9B%A0">出错原因</a><a class="toc-h3" href="#%E2%91%A0-%E6%8D%A2%E6%95%B0%E5%AD%97%E5%90%8E%EF%BC%8C%E6%97%A7%E6%A0%87%E8%AE%B0%E5%AF%BC%E8%87%B4%E8%AF%AF%E5%88%A0">① 换数字后，旧标记导致误删</a><a class="toc-h3" href="#%E2%91%A1-%E6%B6%88%E9%99%A4%E5%90%8E%EF%BC%8C%E7%9B%B4%E6%8E%A5%E6%B8%85%E9%9B%B6%E4%BC%9A%E6%BC%8F%E6%8E%89%E9%87%8D%E6%96%B0%E9%9C%B2%E5%87%BA%E7%9A%84%E5%AF%B9%E5%AD%90">② 消除后，直接清零会漏掉重新露出的对子</a><a class="toc-h2" href="#%E6%AD%A3%E7%A1%AE%E9%A2%98%E8%A7%A3">正确题解</a><a class="toc-h2" href="#%E6%88%91%E8%83%BD%E5%AD%A6%E5%88%B0%E4%BB%80%E4%B9%88">我能学到什么</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li><a href="f1987f0d1c88cd.html">算法题复习清单</a></li></ul></details><div class="prose"><p><a href="f1987f0d1c88cd.html">需要复习的题</a> · <a href="15d8eeb7bcf658.html#%E6%A0%88%E9%A1%B6%E4%B8%89%E8%BF%9E%E6%B6%88%E9%99%A4">栈顶三连消除</a> · #算法/栈</p>
+<h2 id="核心问题">核心问题</h2>
+<p>用栈处理逐个到达的整数：连续三个相同的数相遇时消除它们。学习重点是保持栈顶状态与真实栈内容一致，以及验证消除后重新暴露的元素。完整题目及输入输出约定见 <a href="https://codefun2000.com/ide/P14081" rel="noopener noreferrer">CodeFun2000 P14081</a>。</p>
+<h2 id="我的错误解法">我的错误解法</h2>
+<p>我用 <code>state == 1</code> 表示栈顶两个数相等，再读到一个相同的数就弹出两个。</p>
+<pre><code class="language-python"><span class="n">nums</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
+<span class="n">stack</span> <span class="o">=</span> <span class="p">[]</span>
+
+<span class="n">state</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">stack</span><span class="p">:</span>
+        <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">state</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">c</span> <span class="o">==</span> <span class="n">stack</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
+            <span class="n">state</span> <span class="o">=</span> <span class="mi">1</span>
+            <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">state</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">c</span> <span class="o">==</span> <span class="n">stack</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
+            <span class="n">state</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+            <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="ow">not</span> <span class="n">stack</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">([])</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="o">*</span><span class="n">stack</span><span class="p">)</span>
+</code></pre>
+<blockquote class="callout"><p><strong>QUESTION</strong><br>先找错，再看解析
+手推 <code>1 1 2 2</code>。哪一步最早出现了栈顶和 state 不一致？如果只在最后一个 else 里补上 state = 0，再试试 <code>1 1 2 2 2 1</code>。</p>
+</blockquote>
+<h2 id="出错原因">出错原因</h2>
+<h3 id="①-换数字后，旧标记导致误删">① 换数字后，旧标记导致误删</h3>
+<p>原代码输入 <code>1 1 2 2</code> 应原样输出，实际只输出 <code>1</code>。</p>
+<table>
+<thead>
+<tr>
+<th>读入</th>
+<th>栈（右侧为栈顶）</th>
+<th>state</th>
+<th>发生了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>[1]</td>
+<td>0</td>
+<td>入栈</td>
+</tr>
+<tr>
+<td>1</td>
+<td>[1, 1]</td>
+<td>1</td>
+<td>栈顶成对</td>
+</tr>
+<tr>
+<td>2</td>
+<td>[1, 1, 2]</td>
+<td>1</td>
+<td>第一次出错。最后两个数已不同，标记仍为 1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>[1]</td>
+<td>0</td>
+<td>只检查了栈顶的 2，就把 2 和 1 都弹出了</td>
+</tr>
+</tbody>
+</table>
+<h3 id="②-消除后，直接清零会漏掉重新露出的对子">② 消除后，直接清零会漏掉重新露出的对子</h3>
+<p>这一例针对<strong>只修复了第一处</strong>的版本。输入 <code>1 1 2 2 2 1</code>。</p>
+<ol>
+<li>读完前四个数，栈是 <code>[1, 1, 2, 2]</code>。</li>
+<li>第三个 2 触发消除，露出 <code>[1, 1]</code>。此时 state 应为 1，代码却置为 0。</li>
+<li>最后的 1 被压入栈，错误输出 <code>1 1 1</code>。正确答案是 <code>[]</code>。</li>
+</ol>
+<p>两次错误的共同原因是栈已经变了，额外保存的标记没有反映新的栈顶。直接读取最后两个元素就能避免失去同步。</p>
+<h2 id="正确题解">正确题解</h2>
+<p>沿用我的写法，先判断，再决定是否入栈。当前数字 c 还没有入栈，因此凑成三连时只需弹出两个旧数字，跳过 c。</p>
+<pre><code class="language-python"><span class="n">nums</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
+<span class="n">stack</span> <span class="o">=</span> <span class="p">[]</span>
+
+<span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">stack</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="ow">and</span> <span class="n">stack</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="n">stack</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">c</span><span class="p">:</span>
+        <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+        <span class="n">stack</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="n">stack</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="o">*</span><span class="n">stack</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">([])</span>
+</code></pre>
+<p><strong>为什么一次 if 就够？</strong> 每次读入之前，栈中都没有三连。新数字只能在末尾凑成三连。消除后剩下的是原栈的前缀，里面仍然没有三连。下一次读入就会检查暴露出来的新栈顶。</p>
+<p>每个元素最多入栈、出栈各一次，时间 O(n)，额外空间 O(n)。</p>
+<h2 id="我能学到什么">我能学到什么</h2>
+<ul>
+<li>当状态能从栈顶直接读出时，优先使用现有数据。先检查长度，再用链式比较，避免空栈或单元素时越界。</li>
+<li>构造反例时分开检查两种变化。新数字入栈可能打断对子，出栈也可能恢复旧对子。</li>
+<li>对照 <a href="c7b452774041b5.html">P14064 小红的茶杯</a>，合并会产生新数字，要立即用 while 复查。这里消除后没有新数字产生。</li>
+</ul>
+<blockquote class="callout"><p><strong>QUESTION</strong><br>- 自测：如果先 append 再判断，应该检查几个数，删除几个数？
+新数已入栈，先判断长度至少为 3，再比较最后三个数。三者相同就执行 <code>del stack[-3:]</code>。用 <code>4 4 4 4</code> 验证，最终应剩一个 4。</p>
+</blockquote>
+</div></article></main><aside class="right"><div class="outline"><div class="sidebar-label">ON THIS PAGE</div><a class="toc-h2" href="#%E6%A0%B8%E5%BF%83%E9%97%AE%E9%A2%98">核心问题</a><a class="toc-h2" href="#%E6%88%91%E7%9A%84%E9%94%99%E8%AF%AF%E8%A7%A3%E6%B3%95">我的错误解法</a><a class="toc-h2" href="#%E5%87%BA%E9%94%99%E5%8E%9F%E5%9B%A0">出错原因</a><a class="toc-h3" href="#%E2%91%A0-%E6%8D%A2%E6%95%B0%E5%AD%97%E5%90%8E%EF%BC%8C%E6%97%A7%E6%A0%87%E8%AE%B0%E5%AF%BC%E8%87%B4%E8%AF%AF%E5%88%A0">① 换数字后，旧标记导致误删</a><a class="toc-h3" href="#%E2%91%A1-%E6%B6%88%E9%99%A4%E5%90%8E%EF%BC%8C%E7%9B%B4%E6%8E%A5%E6%B8%85%E9%9B%B6%E4%BC%9A%E6%BC%8F%E6%8E%89%E9%87%8D%E6%96%B0%E9%9C%B2%E5%87%BA%E7%9A%84%E5%AF%B9%E5%AD%90">② 消除后，直接清零会漏掉重新露出的对子</a><a class="toc-h2" href="#%E6%AD%A3%E7%A1%AE%E9%A2%98%E8%A7%A3">正确题解</a><a class="toc-h2" href="#%E6%88%91%E8%83%BD%E5%AD%A6%E5%88%B0%E4%BB%80%E4%B9%88">我能学到什么</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li><a href="f1987f0d1c88cd.html">算法题复习清单</a></li></ul></div></aside></div>
+<footer><span>© 2026 Mersolceil</span><span>Built with Markdown · <a href="https://github.com/Mersolceil">GitHub</a></span></footer>
+<dialog id="search"><div class="search-head"><input id="query" aria-label="搜索关键词" placeholder="搜索标题或正文…"><button id="search-close" aria-label="关闭搜索">Esc</button></div><div id="results"></div></dialog></body></html>

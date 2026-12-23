@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="需要复习的题 · 刷题技巧 · #算法/栈 核心问题 这是一个栈模拟练习：压入正整数后，若栈顶下方紧邻的一段元素之和等于栈顶，就将这段元素和栈顶合并，再检查新的栈顶。关键在于查找失败时不能破坏原栈。完整题目和输入输出约定见 CodeFun2000 P14064 。 QUESTION 自测（两组手推输入） 对 "><meta property="og:title" content="P14064【栈3】小红的茶杯 · Mersolceil"><meta property="og:description" content="需要复习的题 · 刷题技巧 · #算法/栈 核心问题 这是一个栈模拟练习：压入正整数后，若栈顶下方紧邻的一段元素之和等于栈顶，就将这段元素和栈顶合并，再检查新的栈顶。关键在于查找失败时不能破坏原栈。完整题目和输入输出约定见 CodeFun2000 P14064 。 QUESTION 自测（两组手推输入） 对 "><meta property="og:type" content="article"><link rel="canonical" href="https://mersolceil.github.io/notes/c7b452774041b5.html"><meta property="og:url" content="https://mersolceil.github.io/notes/c7b452774041b5.html"><meta property="og:image" content="https://mersolceil.github.io/assets/profile-avatar.jpg"><script>try{document.documentElement.dataset.theme=localStorage.getItem('mersolceil-theme-v2')||'dark'}catch(e){}</script><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><meta name="robots" content="index,follow"><meta name="referrer" content="no-referrer"><title>P14064【栈3】小红的茶杯 · Mersolceil</title><link rel="stylesheet" href="../assets/style.css?v=ad1bc8bf2a"><script src="../assets/app.js?v=85d35c5b76" defer></script></head>
+<body data-base="../" data-search-index="../assets/search-index.js?v=3f7ae49882" class="page-reader"><header><div class="header-inner"><a class="wordmark" href="../index.html">Mersolceil</a><nav><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></nav><div class="tools"><button id="search-open" aria-label="搜索笔记"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="theme" aria-label="切换主题">☼</button><button id="menu" aria-label="目录" aria-expanded="false">☰</button></div></div></header>
+<aside class="sidebar" id="sidebar" aria-label="移动导航"><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></aside><div class="layout reader"><main id="main"><div class="breadcrumb"><a href="../notes.html">‹ Notes</a> / <a href="../notes.html?scope=personal&amp;category=algorithms">算法与数据结构</a></div><article><div class="tag-row article-tags"><span>算法与数据结构</span><span>Note</span></div><h1>P14064【栈3】小红的茶杯</h1><p class="article-meta">Mersolceil · 算法与数据结构 · <a href="https://codefun2000.com/ide/P14064">来源</a></p><details class="mobile-outline"><summary>本页目录与反向链接</summary><a class="toc-h2" href="#%E6%A0%B8%E5%BF%83%E9%97%AE%E9%A2%98">核心问题</a><a class="toc-h2" href="#%E9%A2%98%E8%A7%A3">题解</a><a class="toc-h2" href="#Python-%E4%BB%A3%E7%A0%81">Python 代码</a><a class="toc-h2" href="#%E6%88%91%E8%83%BD%E5%AD%A6%E5%88%B0%E4%BB%80%E4%B9%88">我能学到什么</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li><a href="dac1d0868861a6.html">P14081【栈2】消消乐</a></li><li><a href="15d8eeb7bcf658.html">刷题技巧</a></li><li><a href="f1987f0d1c88cd.html">算法题复习清单</a></li></ul></details><div class="prose"><p><a href="f1987f0d1c88cd.html">需要复习的题</a> · <a href="15d8eeb7bcf658.html#%E6%A0%88%E9%A1%B6%E8%BF%9E%E7%BB%AD%E5%90%88%E5%B9%B6">刷题技巧</a> · #算法/栈</p>
+<h2 id="核心问题">核心问题</h2>
+<p>这是一个栈模拟练习：压入正整数后，若栈顶下方紧邻的一段元素之和等于栈顶，就将这段元素和栈顶合并，再检查新的栈顶。关键在于查找失败时不能破坏原栈。完整题目和输入输出约定见 <a href="https://codefun2000.com/ide/P14064" rel="noopener noreferrer">CodeFun2000 P14064</a>。</p>
+<blockquote class="callout"><p><strong>QUESTION</strong><br>自测（两组手推输入）
+对 <code>8 3 5 4 4</code>，最后一个 4 会触发哪些合并？对 <code>9 2 7 4</code>，为什么不是看到 2 + 7 = 9 就合并？如果把最后一个 4 换成 7 呢？</p>
+</blockquote>
+<h2 id="题解">题解</h2>
+<p>用列表右端表示栈顶。只看<strong>栈顶下面紧挨着的一段</strong>。相邻相等就是 k = 1。若栈顶是 x，下面一段的和也等于 x，合并后就得到 2x。</p>
+<p>以最后一个 4 入栈为例，从左往右看是栈底到栈顶。</p>
+<table>
+<thead>
+<tr>
+<th>当前栈</th>
+<th>从栈顶下方往左找</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[8, 3, 5, 4, 4]</code></td>
+<td>4 = 4</td>
+<td>合并成 8</td>
+</tr>
+<tr>
+<td><code>[8, 3, 5, 8]</code></td>
+<td>5 &lt; 8，再加 3 正好是 8</td>
+<td>合并成 16</td>
+</tr>
+<tr>
+<td><code>[8, 16]</code></td>
+<td>只有 8，凑不到 16</td>
+<td>停止，倒序输出</td>
+</tr>
+</tbody>
+</table>
+<p>每次读入前，旧栈已经无法继续合并。新数字只可能触发栈顶的合并。合并后再检查新栈顶，直到找不到匹配的一段，就可以安全地读取下一个数。</p>
+<h2 id="Python-代码">Python 代码</h2>
+<pre><code class="language-python"><span class="n">nums</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">input</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
+<span class="n">stack</span> <span class="o">=</span> <span class="p">[]</span>
+
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">nums</span><span class="p">:</span>
+    <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">stack</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">top</span> <span class="o">=</span> <span class="n">stack</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="c1"># 跳过栈顶，从它下面的第一个数开始</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">stack</span><span class="p">)</span> <span class="o">-</span> <span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">total</span> <span class="o">+=</span> <span class="n">stack</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">total</span> <span class="o">&gt;=</span> <span class="n">top</span><span class="p">:</span>
+                <span class="k">break</span>
+
+        <span class="k">if</span> <span class="n">total</span> <span class="o">!=</span> <span class="n">top</span><span class="p">:</span>
+            <span class="k">break</span>
+        <span class="k">del</span> <span class="n">stack</span><span class="p">[</span><span class="n">i</span><span class="p">:]</span>   <span class="c1"># 连同旧栈顶一起删掉</span>
+        <span class="n">stack</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">top</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="o">*</span><span class="nb">reversed</span><span class="p">(</span><span class="n">stack</span><span class="p">))</span>
+</code></pre>
+<p><strong>复杂度</strong>　每次合并至少让栈缩短 1，总共至多成功 m−1 次。每个输入至多有一次失败扫描，每次扫描至多 m 个数。时间上界 O(m²)，空间 O(m)。</p>
+<h2 id="我能学到什么">我能学到什么</h2>
+<ul>
+<li><strong>分清两层循环的职责。</strong> 内层 for 找一段，外层 while 处理连锁反应。第一个 break 结束累加，第二个 break 才结束当前数字的处理。</li>
+<li><strong>查找时先别 pop。</strong> 比如栈是 <code>[8, 3, 5]</code>，目标是 5。检查 3 和 8 后发现超过了 5，两个数都应保留。找到匹配后再用 <code>del stack[i:]</code>。</li>
+<li><strong>用样例检查边界。</strong> <code>4 4</code> 应输出 <code>8</code>，可检查是否遍历到下标 0。单个 <code>7</code> 输出 <code>7</code>，可检查栈长不足时是否跳过扫描。</li>
+</ul>
+<blockquote class="callout"><p><strong>SUCCESS</strong><br>- 自测答案
+第二个样例中 9 在栈底，7 入栈时只能从 2 开始累加，2 + 9 已超过 7。把最后一个 4 换成 7 后，两个 7 合成 14，下面的 2 + 9 只有 11，最终输出 <code>14 2 9</code>。</p>
+</blockquote>
+</div></article></main><aside class="right"><div class="outline"><div class="sidebar-label">ON THIS PAGE</div><a class="toc-h2" href="#%E6%A0%B8%E5%BF%83%E9%97%AE%E9%A2%98">核心问题</a><a class="toc-h2" href="#%E9%A2%98%E8%A7%A3">题解</a><a class="toc-h2" href="#Python-%E4%BB%A3%E7%A0%81">Python 代码</a><a class="toc-h2" href="#%E6%88%91%E8%83%BD%E5%AD%A6%E5%88%B0%E4%BB%80%E4%B9%88">我能学到什么</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li><a href="dac1d0868861a6.html">P14081【栈2】消消乐</a></li><li><a href="15d8eeb7bcf658.html">刷题技巧</a></li><li><a href="f1987f0d1c88cd.html">算法题复习清单</a></li></ul></div></aside></div>
+<footer><span>© 2026 Mersolceil</span><span>Built with Markdown · <a href="https://github.com/Mersolceil">GitHub</a></span></footer>
+<dialog id="search"><div class="search-head"><input id="query" aria-label="搜索关键词" placeholder="搜索标题或正文…"><button id="search-close" aria-label="关闭搜索">Esc</button></div><div id="results"></div></dialog></body></html>

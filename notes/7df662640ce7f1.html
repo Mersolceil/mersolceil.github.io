@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="相关笔记： 01-基础 根据 SQLtest 第 9.1 课整理，外键部分结合本次问答补充推演。示例为 MySQL 语法；部门与员工是独立教学示例，不是直接修改 Sakila 的 staff 表。 1. CREATE TABLE 做什么 创建一张空表，并规定列名、数据类型和数据规则。建表属于 DDL，插入记录"><meta property="og:title" content="CREATE TABLE：建表、数据类型与约束 · Mersolceil"><meta property="og:description" content="相关笔记： 01-基础 根据 SQLtest 第 9.1 课整理，外键部分结合本次问答补充推演。示例为 MySQL 语法；部门与员工是独立教学示例，不是直接修改 Sakila 的 staff 表。 1. CREATE TABLE 做什么 创建一张空表，并规定列名、数据类型和数据规则。建表属于 DDL，插入记录"><meta property="og:type" content="article"><link rel="canonical" href="https://mersolceil.github.io/notes/7df662640ce7f1.html"><meta property="og:url" content="https://mersolceil.github.io/notes/7df662640ce7f1.html"><meta property="og:image" content="https://mersolceil.github.io/assets/profile-avatar.jpg"><script>try{document.documentElement.dataset.theme=localStorage.getItem('mersolceil-theme-v2')||'dark'}catch(e){}</script><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><meta name="robots" content="index,follow"><meta name="referrer" content="no-referrer"><title>CREATE TABLE：建表、数据类型与约束 · Mersolceil</title><link rel="stylesheet" href="../assets/style.css?v=ad1bc8bf2a"><script src="../assets/app.js?v=85d35c5b76" defer></script></head>
+<body data-base="../" data-search-index="../assets/search-index.js?v=3f7ae49882" class="page-reader"><header><div class="header-inner"><a class="wordmark" href="../index.html">Mersolceil</a><nav><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></nav><div class="tools"><button id="search-open" aria-label="搜索笔记"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="theme" aria-label="切换主题">☼</button><button id="menu" aria-label="目录" aria-expanded="false">☰</button></div></div></header>
+<aside class="sidebar" id="sidebar" aria-label="移动导航"><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></aside><div class="layout reader"><main id="main"><div class="breadcrumb"><a href="../notes.html">‹ Notes</a> / <a href="../notes.html?scope=personal&amp;category=database">数据库 &amp; SQL</a></div><article><div class="tag-row article-tags"><span>数据库 &amp; SQL</span><span>Note</span></div><h1>CREATE TABLE：建表、数据类型与约束</h1><p class="article-meta">Mersolceil · 数据库 &amp; SQL · 2026-12-01 · <a href="https://sqltest.online/zh/lesson/ddl-language/create-table-statement">来源</a></p><details class="mobile-outline"><summary>本页目录与反向链接</summary><a class="toc-h2" href="#1.-CREATE-TABLE-%E5%81%9A%E4%BB%80%E4%B9%88">1. CREATE TABLE 做什么</a><a class="toc-h2" href="#2.-%E5%B8%B8%E8%A7%81%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B">2. 常见数据类型</a><a class="toc-h2" href="#3.-%E4%B8%BB%E9%94%AE%E4%B8%8E-AUTO_INCREMENT">3. 主键与 AUTO_INCREMENT</a><a class="toc-h2" href="#4.-NOT-NULL%E3%80%81UNIQUE%E3%80%81DEFAULT%E3%80%81CHECK">4. NOT NULL、UNIQUE、DEFAULT、CHECK</a><a class="toc-h2" href="#5.-%E5%A4%96%E9%94%AE%EF%BC%9A%E5%91%98%E5%B7%A5%E5%8F%AA%E8%83%BD%E5%BC%95%E7%94%A8%E7%9C%9F%E5%AE%9E%E5%AD%98%E5%9C%A8%E7%9A%84%E9%83%A8%E9%97%A8">5. 外键：员工只能引用真实存在的部门</a><a class="toc-h3" href="#5.1-%E5%85%88%E7%90%86%E8%A7%A3%E4%B8%A4%E5%BC%A0%E8%A1%A8">5.1 先理解两张表</a><a class="toc-h3" href="#5.2-%E5%BB%BA%E8%A1%A8%E8%AF%AD%E6%B3%95">5.2 建表语法</a><a class="toc-h3" href="#5.3-NOT-NULL-%E4%B8%8E%E5%A4%96%E9%94%AE%E7%9A%84%E5%88%86%E5%B7%A5">5.3 NOT NULL 与外键的分工</a><a class="toc-h3" href="#5.4-ON-DELETE%EF%BC%9A%E5%88%A0%E9%99%A4%E9%83%A8%E9%97%A8%E4%BC%9A%E6%80%8E%E6%A0%B7">5.4 ON DELETE：删除部门会怎样</a><a class="toc-h3" href="#5.5-ON-UPDATE-CASCADE%EF%BC%9A%E6%9B%B4%E6%96%B0%E7%9A%84%E6%98%AF%E8%A2%AB%E5%BC%95%E7%94%A8%E7%9A%84%E7%BC%96%E5%8F%B7">5.5 ON UPDATE CASCADE：更新的是被引用的编号</a><a class="toc-h3" href="#5.6-%E5%A4%96%E9%94%AE%E5%92%8C-JOIN-%E4%B8%8D%E6%98%AF%E4%B8%80%E5%9B%9E%E4%BA%8B">5.6 外键和 JOIN 不是一回事</a><a class="toc-h2" href="#6.-IF-NOT-EXISTS-%E4%B8%8E%E5%AD%97%E7%AC%A6%E9%9B%86">6. IF NOT EXISTS 与字符集</a><a class="toc-h2" href="#7.-%E5%86%99%E5%BB%BA%E8%A1%A8%E8%AF%AD%E5%8F%A5%E7%9A%84%E6%96%B9%E6%B3%95">7. 写建表语句的方法</a><a class="toc-h2" href="#8.-%E5%AE%B9%E6%98%93%E6%B7%B7%E6%B7%86%E7%9A%84%E6%A3%80%E6%9F%A5%E7%82%B9">8. 容易混淆的检查点</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li>暂无反向链接</li></ul></details><div class="prose"><p>相关笔记：<a href="cc6258b60aef87.html">01-基础</a></p>
+<blockquote>
+<p>根据 SQLtest 第 9.1 课整理，外键部分结合本次问答补充推演。示例为 MySQL 语法；部门与员工是独立教学示例，不是直接修改 Sakila 的 staff 表。</p>
+</blockquote>
+<h2 id="1.-CREATE-TABLE-做什么">1. CREATE TABLE 做什么</h2>
+<p>创建一张空表，并规定列名、数据类型和数据规则。建表属于 DDL，插入记录属于 DML。</p>
+<pre><code class="language-sql"><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">students</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">student_id</span><span class="w"> </span><span class="nb">INT</span><span class="w"> </span><span class="n">AUTO_INCREMENT</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
+<span class="w">    </span><span class="n">first_name</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">    </span><span class="n">last_name</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">    </span><span class="n">birth_date</span><span class="w"> </span><span class="nb">DATE</span><span class="p">,</span>
+<span class="w">    </span><span class="n">created_at</span><span class="w"> </span><span class="k">TIMESTAMP</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="k">CURRENT_TIMESTAMP</span>
+<span class="p">);</span>
+</code></pre>
+<ul>
+<li>每列写作：<code>列名 数据类型 [约束]</code>。</li>
+<li>列与列之间用英文逗号，最后一项后面不加逗号。</li>
+<li>列名通常直接写；需要引用标识符时用反引号，不用单引号。</li>
+<li>建表不会自动产生学生记录。</li>
+</ul>
+<h2 id="2.-常见数据类型">2. 常见数据类型</h2>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>用途</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>INT、BIGINT</td>
+<td>整数编号、数量</td>
+<td>student_id</td>
+</tr>
+<tr>
+<td>DECIMAL(p, s)</td>
+<td>精确小数，适合金额</td>
+<td>DECIMAL(10, 2)</td>
+</tr>
+<tr>
+<td>VARCHAR(n)</td>
+<td>最多 n 个字符的文本</td>
+<td>VARCHAR(100)</td>
+</tr>
+<tr>
+<td>TEXT</td>
+<td>长文本</td>
+<td>文章正文</td>
+</tr>
+<tr>
+<td>DATE</td>
+<td>年月日</td>
+<td>'2005-07-01'</td>
+</tr>
+<tr>
+<td>DATETIME、TIMESTAMP</td>
+<td>日期与时间</td>
+<td>创建时间</td>
+</tr>
+<tr>
+<td>BOOLEAN</td>
+<td>布尔标记；MySQL 中为 TINYINT(1) 的别名</td>
+<td>active</td>
+</tr>
+</tbody>
+</table>
+<p><code>DECIMAL(10, 2)</code> 是总共最多 10 位数字，其中小数 2 位，整数最多 8 位；不是整数部分 10 位。金额优先使用 DECIMAL，避免浮点近似误差。</p>
+<p>补充：BOOLEAN 本身不保证只能存 0、1；若业务要求严格限制，可配合 CHECK。</p>
+<h2 id="3.-主键与-AUTO_INCREMENT">3. 主键与 AUTO_INCREMENT</h2>
+<pre><code class="language-sql"><span class="n">student_id</span><span class="w"> </span><span class="nb">INT</span><span class="w"> </span><span class="n">AUTO_INCREMENT</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span>
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>定义</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PRIMARY KEY</td>
+<td>唯一标识一行，不能重复，也不能为 NULL</td>
+</tr>
+<tr>
+<td>AUTO_INCREMENT</td>
+<td>插入时省略该列，可由数据库生成编号</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql"><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">students</span><span class="w"> </span><span class="p">(</span><span class="n">first_name</span><span class="p">,</span><span class="w"> </span><span class="n">last_name</span><span class="p">)</span>
+<span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">'ANNA'</span><span class="p">,</span><span class="w"> </span><span class="s1">'LEE'</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s1">'MARK'</span><span class="p">,</span><span class="w"> </span><span class="s1">'STONE'</span><span class="p">);</span>
+</code></pre>
+<p>一张表只能有一个主键约束，但它可以由多个列共同组成：</p>
+<pre><code class="language-sql"><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">student_id</span><span class="p">,</span><span class="w"> </span><span class="n">course_id</span><span class="p">)</span>
+</code></pre>
+<p>此时要求两列的组合唯一，不要求每列单独唯一。自动增长编号也不保证连续无空缺。</p>
+<h2 id="4.-NOT-NULL、UNIQUE、DEFAULT、CHECK">4. NOT NULL、UNIQUE、DEFAULT、CHECK</h2>
+<table>
+<thead>
+<tr>
+<th>约束</th>
+<th>检查什么</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NOT NULL</td>
+<td>不允许 NULL</td>
+<td>name VARCHAR(100) NOT NULL</td>
+</tr>
+<tr>
+<td>UNIQUE</td>
+<td>非 NULL 值不允许重复</td>
+<td>email VARCHAR(100) UNIQUE</td>
+</tr>
+<tr>
+<td>DEFAULT</td>
+<td>省略该列时使用默认值</td>
+<td>salary DECIMAL(10,2) DEFAULT 0</td>
+</tr>
+<tr>
+<td>CHECK</td>
+<td>每行必须符合条件</td>
+<td>CHECK (price &gt;= 0)</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql"><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">product_id</span><span class="w"> </span><span class="nb">INT</span><span class="w"> </span><span class="n">AUTO_INCREMENT</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
+<span class="w">    </span><span class="n">product_name</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">    </span><span class="n">price</span><span class="w"> </span><span class="nb">DECIMAL</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="n">price</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">),</span>
+<span class="w">    </span><span class="n">discount_pct</span><span class="w"> </span><span class="nb">INT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">        </span><span class="k">CHECK</span><span class="w"> </span><span class="p">(</span><span class="n">discount_pct</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="mi">90</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre>
+<ul>
+<li>MySQL 的可空 UNIQUE 列允许多个 NULL。</li>
+<li>DEFAULT 不是“把任何 NULL 换成默认值”。显式插入 NULL 时，仍取决于该列是否允许 NULL。</li>
+<li>CHECK 与 NOT NULL 各司其职：CHECK 中涉及 NULL 的条件可能得到 UNKNOWN，仅靠 <code>CHECK(price &gt;= 0)</code> 不能禁止 NULL。</li>
+<li>MySQL 从 8.0.16 起强制执行 CHECK；旧版本可能接受语法却不执行检查。</li>
+<li>PRIMARY KEY 与 UNIQUE 的区别：主键不能为 NULL，一张表只能有一个主键；唯一约束可以有多个。</li>
+</ul>
+<h2 id="5.-外键：员工只能引用真实存在的部门">5. 外键：员工只能引用真实存在的部门</h2>
+<h3 id="5.1-先理解两张表">5.1 先理解两张表</h3>
+<p>父表 departments 提供部门编号：</p>
+<table>
+<thead>
+<tr>
+<th>department_id</th>
+<th>department_name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Sales</td>
+</tr>
+<tr>
+<td>2</td>
+<td>IT</td>
+</tr>
+</tbody>
+</table>
+<p>子表 staff 保存员工及其部门编号：</p>
+<table>
+<thead>
+<tr>
+<th>staff_id</th>
+<th>full_name</th>
+<th>department_id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>101</td>
+<td>ANNA LEE</td>
+<td>1</td>
+</tr>
+<tr>
+<td>102</td>
+<td>MARK STONE</td>
+<td>1</td>
+</tr>
+<tr>
+<td>103</td>
+<td>TOM</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p><code>staff.department_id = 1</code> 表示该员工属于部门 1。多个员工可以引用同一部门；外键不要求子表的部门编号唯一。</p>
+<h3 id="5.2-建表语法">5.2 建表语法</h3>
+<pre><code class="language-sql"><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">departments</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">department_id</span><span class="w"> </span><span class="nb">INT</span><span class="w"> </span><span class="n">AUTO_INCREMENT</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
+<span class="w">    </span><span class="n">department_name</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">UNIQUE</span>
+<span class="p">);</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">staff</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">staff_id</span><span class="w"> </span><span class="nb">INT</span><span class="w"> </span><span class="n">AUTO_INCREMENT</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
+<span class="w">    </span><span class="n">full_name</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">    </span><span class="n">department_id</span><span class="w"> </span><span class="nb">INT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">    </span><span class="k">CONSTRAINT</span><span class="w"> </span><span class="n">fk_staff_department</span>
+<span class="w">        </span><span class="k">FOREIGN</span><span class="w"> </span><span class="k">KEY</span><span class="w"> </span><span class="p">(</span><span class="n">department_id</span><span class="p">)</span>
+<span class="w">        </span><span class="k">REFERENCES</span><span class="w"> </span><span class="n">departments</span><span class="w"> </span><span class="p">(</span><span class="n">department_id</span><span class="p">)</span>
+<span class="w">        </span><span class="k">ON</span><span class="w"> </span><span class="k">DELETE</span><span class="w"> </span><span class="k">RESTRICT</span>
+<span class="w">        </span><span class="k">ON</span><span class="w"> </span><span class="k">UPDATE</span><span class="w"> </span><span class="k">CASCADE</span>
+<span class="p">);</span>
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CONSTRAINT fk_staff_department</td>
+<td>给这条约束起名，方便以后管理；可省略名称</td>
+</tr>
+<tr>
+<td>FOREIGN KEY (department_id)</td>
+<td>当前 staff 表中受约束的列</td>
+</tr>
+<tr>
+<td>REFERENCES departments (department_id)</td>
+<td>引用 departments 表的编号列</td>
+</tr>
+<tr>
+<td>ON DELETE ...</td>
+<td>被引用的父行删除时如何处理</td>
+</tr>
+<tr>
+<td>ON UPDATE ...</td>
+<td>被引用的父键值更新时如何处理</td>
+</tr>
+</tbody>
+</table>
+<p>读成一句话：staff 中的部门编号必须在 departments 中找到。本例列还有 NOT NULL，所以不能留空。</p>
+<pre><code class="language-sql"><span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">departments</span><span class="w"> </span><span class="p">(</span><span class="n">department_name</span><span class="p">)</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">'Sales'</span><span class="p">);</span>
+
+<span class="c1">-- 在空表首次插入、部门 1 已存在的示例中，可以成功</span>
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">staff</span><span class="w"> </span><span class="p">(</span><span class="n">full_name</span><span class="p">,</span><span class="w"> </span><span class="n">department_id</span><span class="p">)</span>
+<span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">'ANNA LEE'</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+
+<span class="c1">-- 如果部门 99 不存在，外键检查会拒绝</span>
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">staff</span><span class="w"> </span><span class="p">(</span><span class="n">full_name</span><span class="p">,</span><span class="w"> </span><span class="n">department_id</span><span class="p">)</span>
+<span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">'MARK STONE'</span><span class="p">,</span><span class="w"> </span><span class="mi">99</span><span class="p">);</span>
+</code></pre>
+<p>补充：常用做法是引用父表主键或唯一键。两边类型需要兼容，例如 INT 与 INT UNSIGNED 的符号属性要匹配；两边列名可以不同。常见 InnoDB 外键会检查写入的引用是否有效，不会替你创建缺失的父记录。</p>
+<h3 id="5.3-NOT-NULL-与外键的分工">5.3 NOT NULL 与外键的分工</h3>
+<ul>
+<li>NOT NULL：必须填写部门编号。</li>
+<li>外键：填写的非 NULL 编号必须有效。</li>
+<li>若外键列允许 NULL，可以用 NULL 表示暂时未分配部门。</li>
+</ul>
+<h3 id="5.4-ON-DELETE：删除部门会怎样">5.4 ON DELETE：删除部门会怎样</h3>
+<table>
+<thead>
+<tr>
+<th>动作</th>
+<th>部门还有员工引用时，删除部门的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RESTRICT / NO ACTION</td>
+<td>对本例 InnoDB，拒绝删除；默认行为相当于限制删除</td>
+</tr>
+<tr>
+<td>CASCADE</td>
+<td>删除部门，并删除引用该部门的员工整行记录</td>
+</tr>
+<tr>
+<td>SET NULL</td>
+<td>删除部门，保留员工，将员工的部门编号改为 NULL</td>
+</tr>
+</tbody>
+</table>
+<p><strong>本次重点：能不能用 ON DELETE CASCADE？可以，但它会把员工记录一起删除。</strong></p>
+<p>假设删除部门 1：</p>
+<pre><code class="language-sql"><span class="k">DELETE</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">departments</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">department_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</code></pre>
+<ul>
+<li>RESTRICT：ANNA、MARK 还在引用，删除被拒绝。</li>
+<li>CASCADE：部门 1、ANNA、MARK 一起删除，部门 2 与 TOM 保留。</li>
+<li>SET NULL：部门 1 删除，ANNA、MARK 保留，部门编号置 NULL。</li>
+</ul>
+<p>SET NULL 要求子表列允许 NULL，因此不能直接搭配上例的 <code>department_id INT NOT NULL</code>。</p>
+<p><strong>方向是父表到子表。删除员工不会因为这条外键反向删除部门。</strong></p>
+<p>业务选择：部门注销通常仍需保留员工，常采用 RESTRICT 后先调动员工；允许物理删除订单及其全部明细时，可以考虑订单→订单明细的 CASCADE。按真实业务决定，不机械套用。</p>
+<h3 id="5.5-ON-UPDATE-CASCADE：更新的是被引用的编号">5.5 ON UPDATE CASCADE：更新的是被引用的编号</h3>
+<pre><code class="language-sql"><span class="k">UPDATE</span><span class="w"> </span><span class="n">departments</span>
+<span class="k">SET</span><span class="w"> </span><span class="n">department_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">department_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</code></pre>
+<p>若 10 未占用且没有其他约束阻止，员工原来的部门编号 1 会自动改为 10。</p>
+<p>只改 <code>department_name</code> 不会触发这个编号级联，因为被引用的 department_id 没变。ON DELETE 与 ON UPDATE 可以采用不同动作：页面示例就是删除限制、编号更新级联。</p>
+<h3 id="5.6-外键和-JOIN-不是一回事">5.6 外键和 JOIN 不是一回事</h3>
+<table>
+<thead>
+<tr>
+<th>外键</th>
+<th>JOIN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>定义在表结构中，保护数据关系</td>
+<td>写在查询里，组合符合条件的行</td>
+</tr>
+<tr>
+<td>写入、修改、删除时检查约束</td>
+<td>查询时按 ON 条件匹配</td>
+</tr>
+<tr>
+<td>不自动返回另一张表的数据</td>
+<td>不要求事先定义外键，也可以连接</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql"><span class="k">SELECT</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">full_name</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">department_name</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">staff</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">s</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">departments</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">d</span>
+<span class="w">    </span><span class="k">ON</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">department_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">department_id</span><span class="p">;</span>
+</code></pre>
+<h2 id="6.-IF-NOT-EXISTS-与字符集">6. IF NOT EXISTS 与字符集</h2>
+<pre><code class="language-sql"><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">notes</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">note_id</span><span class="w"> </span><span class="nb">INT</span><span class="w"> </span><span class="n">AUTO_INCREMENT</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span>
+<span class="w">    </span><span class="n">title</span><span class="w"> </span><span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">    </span><span class="n">content</span><span class="w"> </span><span class="nb">TEXT</span>
+<span class="p">)</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="n">CHARSET</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">utf8mb4</span>
+<span class="w">  </span><span class="k">COLLATE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">utf8mb4_unicode_ci</span><span class="p">;</span>
+</code></pre>
+<ul>
+<li>IF NOT EXISTS：同名表存在时跳过创建，不会检查或自动修正旧表结构。</li>
+<li>utf8mb4：支持完整 Unicode 字符，包括表情符号。</li>
+<li>COLLATE：决定字符串比较和排序方式；具体大小写、重音处理取决于所选排序规则。</li>
+</ul>
+<h2 id="7.-写建表语句的方法">7. 写建表语句的方法</h2>
+<ol>
+<li>每一行代表什么实体？确定表的用途。</li>
+<li>用什么标识一行？确定主键。</li>
+<li>每列存什么？选择类型，金额用 DECIMAL。</li>
+<li>哪些不能为空、不能重复、有默认值、有取值范围？添加约束。</li>
+<li>哪些编号引用其他表？添加外键。</li>
+<li>父记录删除、父键更新时，子记录该怎样处理？分别设置动作。</li>
+</ol>
+<p>查看最终结构：</p>
+<pre><code class="language-sql"><span class="k">DESC</span><span class="w"> </span><span class="n">staff</span><span class="p">;</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">staff</span><span class="p">;</span>
+</code></pre>
+<p>DESC 适合看列；SHOW CREATE TABLE 更适合核对外键、CHECK、默认值及引擎等完整定义。</p>
+<h2 id="8.-容易混淆的检查点">8. 容易混淆的检查点</h2>
+<ul>
+<li>外键不等于自动编号，也不等于 JOIN。</li>
+<li>CASCADE 删除子表整行，不是仅清空外键列。</li>
+<li>外键列名相同并不自动建立约束，需要显式声明。</li>
+<li>主键保证本表身份有效，外键保证跨表引用有效。</li>
+<li>插入有外键的子行前，先确保父行存在。</li>
+<li>创建相互引用的表或修改已有结构时，通常先建表，再通过 ALTER TABLE 添加相应外键。</li>
+</ul>
+<p>复习入口：<a href="cc6258b60aef87.html">01-基础</a></p>
+</div></article></main><aside class="right"><div class="outline"><div class="sidebar-label">ON THIS PAGE</div><a class="toc-h2" href="#1.-CREATE-TABLE-%E5%81%9A%E4%BB%80%E4%B9%88">1. CREATE TABLE 做什么</a><a class="toc-h2" href="#2.-%E5%B8%B8%E8%A7%81%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B">2. 常见数据类型</a><a class="toc-h2" href="#3.-%E4%B8%BB%E9%94%AE%E4%B8%8E-AUTO_INCREMENT">3. 主键与 AUTO_INCREMENT</a><a class="toc-h2" href="#4.-NOT-NULL%E3%80%81UNIQUE%E3%80%81DEFAULT%E3%80%81CHECK">4. NOT NULL、UNIQUE、DEFAULT、CHECK</a><a class="toc-h2" href="#5.-%E5%A4%96%E9%94%AE%EF%BC%9A%E5%91%98%E5%B7%A5%E5%8F%AA%E8%83%BD%E5%BC%95%E7%94%A8%E7%9C%9F%E5%AE%9E%E5%AD%98%E5%9C%A8%E7%9A%84%E9%83%A8%E9%97%A8">5. 外键：员工只能引用真实存在的部门</a><a class="toc-h3" href="#5.1-%E5%85%88%E7%90%86%E8%A7%A3%E4%B8%A4%E5%BC%A0%E8%A1%A8">5.1 先理解两张表</a><a class="toc-h3" href="#5.2-%E5%BB%BA%E8%A1%A8%E8%AF%AD%E6%B3%95">5.2 建表语法</a><a class="toc-h3" href="#5.3-NOT-NULL-%E4%B8%8E%E5%A4%96%E9%94%AE%E7%9A%84%E5%88%86%E5%B7%A5">5.3 NOT NULL 与外键的分工</a><a class="toc-h3" href="#5.4-ON-DELETE%EF%BC%9A%E5%88%A0%E9%99%A4%E9%83%A8%E9%97%A8%E4%BC%9A%E6%80%8E%E6%A0%B7">5.4 ON DELETE：删除部门会怎样</a><a class="toc-h3" href="#5.5-ON-UPDATE-CASCADE%EF%BC%9A%E6%9B%B4%E6%96%B0%E7%9A%84%E6%98%AF%E8%A2%AB%E5%BC%95%E7%94%A8%E7%9A%84%E7%BC%96%E5%8F%B7">5.5 ON UPDATE CASCADE：更新的是被引用的编号</a><a class="toc-h3" href="#5.6-%E5%A4%96%E9%94%AE%E5%92%8C-JOIN-%E4%B8%8D%E6%98%AF%E4%B8%80%E5%9B%9E%E4%BA%8B">5.6 外键和 JOIN 不是一回事</a><a class="toc-h2" href="#6.-IF-NOT-EXISTS-%E4%B8%8E%E5%AD%97%E7%AC%A6%E9%9B%86">6. IF NOT EXISTS 与字符集</a><a class="toc-h2" href="#7.-%E5%86%99%E5%BB%BA%E8%A1%A8%E8%AF%AD%E5%8F%A5%E7%9A%84%E6%96%B9%E6%B3%95">7. 写建表语句的方法</a><a class="toc-h2" href="#8.-%E5%AE%B9%E6%98%93%E6%B7%B7%E6%B7%86%E7%9A%84%E6%A3%80%E6%9F%A5%E7%82%B9">8. 容易混淆的检查点</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li>暂无反向链接</li></ul></div></aside></div>
+<footer><span>© 2026 Mersolceil</span><span>Built with Markdown · <a href="https://github.com/Mersolceil">GitHub</a></span></footer>
+<dialog id="search"><div class="search-head"><input id="query" aria-label="搜索关键词" placeholder="搜索标题或正文…"><button id="search-close" aria-label="关闭搜索">Esc</button></div><div id="results"></div></dialog></body></html>

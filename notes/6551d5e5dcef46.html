@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="简介 一种操作的集合，不可分割的单位，事务会把所有操作视为一个整体向系统提交或者撤销操作，所以这些操要么一起成功，要么一起失败 事务操作 已转账为场景 # 查询余额 select money from money where name = &#x27;tom&#x27; ; # 将 tom的余额减1000 update mone"><meta property="og:title" content="MySQL 事务：ACID 与隔离级别 · Mersolceil"><meta property="og:description" content="简介 一种操作的集合，不可分割的单位，事务会把所有操作视为一个整体向系统提交或者撤销操作，所以这些操要么一起成功，要么一起失败 事务操作 已转账为场景 # 查询余额 select money from money where name = &#x27;tom&#x27; ; # 将 tom的余额减1000 update mone"><meta property="og:type" content="article"><link rel="canonical" href="https://mersolceil.github.io/notes/6551d5e5dcef46.html"><meta property="og:url" content="https://mersolceil.github.io/notes/6551d5e5dcef46.html"><meta property="og:image" content="https://mersolceil.github.io/assets/profile-avatar.jpg"><script>try{document.documentElement.dataset.theme=localStorage.getItem('mersolceil-theme-v2')||'dark'}catch(e){}</script><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><meta name="robots" content="index,follow"><meta name="referrer" content="no-referrer"><title>MySQL 事务：ACID 与隔离级别 · Mersolceil</title><link rel="stylesheet" href="../assets/style.css?v=ad1bc8bf2a"><script src="../assets/app.js?v=85d35c5b76" defer></script></head>
+<body data-base="../" data-search-index="../assets/search-index.js?v=3f7ae49882" class="page-reader"><header><div class="header-inner"><a class="wordmark" href="../index.html">Mersolceil</a><nav><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></nav><div class="tools"><button id="search-open" aria-label="搜索笔记"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="theme" aria-label="切换主题">☼</button><button id="menu" aria-label="目录" aria-expanded="false">☰</button></div></div></header>
+<aside class="sidebar" id="sidebar" aria-label="移动导航"><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></aside><div class="layout reader"><main id="main"><div class="breadcrumb"><a href="../notes.html">‹ Notes</a> / <a href="../notes.html?scope=personal&amp;category=database">数据库 &amp; SQL</a></div><article><div class="tag-row article-tags"><span>数据库 &amp; SQL</span><span>Note</span></div><h1>MySQL 事务：ACID 与隔离级别</h1><p class="article-meta">Mersolceil · 数据库 &amp; SQL</p><details class="mobile-outline"><summary>本页目录与反向链接</summary><a class="toc-h2" href="#%E7%AE%80%E4%BB%8B">简介</a><a class="toc-h2" href="#%E4%BA%8B%E5%8A%A1%E6%93%8D%E4%BD%9C">事务操作</a><a class="toc-h2" href="#%E5%9B%9B%E5%A4%A7%E7%89%B9%E6%80%A7%EF%BC%88acid%EF%BC%89">四大特性（acid）</a><a class="toc-h2" href="#%E5%B9%B6%E5%8F%91%E4%BA%8B%E5%8A%A1%E9%97%AE%E9%A2%98">并发事务问题</a><a class="toc-h2" href="#%E4%BA%8B%E5%8A%A1%E9%9A%94%E7%A6%BB%E7%BA%A7%E5%88%AB%E9%97%AE%E9%A2%98">事务隔离级别问题</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li>暂无反向链接</li></ul></details><div class="prose"><h2 id="简介">简介</h2>
+<p>一种操作的集合，不可分割的单位，事务会把所有操作视为一个整体向系统提交或者撤销操作，所以这些操要么一起成功，要么一起失败</p>
+<h2 id="事务操作">事务操作</h2>
+<p>已转账为场景</p>
+<pre><code class="language-sql"><span class="o">#</span><span class="err">查询余额</span>
+<span class="k">select</span><span class="w"> </span><span class="n">money</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">money</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'tom'</span><span class="p">;</span>
+<span class="o">#</span><span class="err">将</span><span class="n">tom的余额减1000</span>
+<span class="k">update</span><span class="w"> </span><span class="n">money</span><span class="w"> </span><span class="k">set</span><span class="w"> </span><span class="n">money</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">money</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'tom'</span>
+<span class="o">#</span><span class="err">将</span><span class="n">jerry的余额加1000</span>
+<span class="k">update</span><span class="w"> </span><span class="n">money</span><span class="w"> </span><span class="k">set</span><span class="w"> </span><span class="n">money</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">money</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'jerry'</span>
+</code></pre>
+<p>如果语句中有一个异常，那么在异常之前的语句将会被执行，但之后的语句不会被执行，映射到实际场景中，可能会出现问题</p>
+<pre><code class="language-sql"><span class="o">#</span><span class="err">查询余额</span>
+<span class="k">select</span><span class="w"> </span><span class="n">money</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">money</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'tom'</span><span class="p">;</span>
+<span class="o">#</span><span class="err">将</span><span class="n">tom的余额减1000</span>
+<span class="k">update</span><span class="w"> </span><span class="n">money</span><span class="w"> </span><span class="k">set</span><span class="w"> </span><span class="n">money</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">money</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'tom'</span>
+
+<span class="err">中断</span>
+
+<span class="o">#</span><span class="err">将</span><span class="n">jerry的余额加1000</span>
+<span class="k">update</span><span class="w"> </span><span class="n">money</span><span class="w"> </span><span class="k">set</span><span class="w"> </span><span class="n">money</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">money</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'jerry'</span>
+</code></pre>
+<p>（1）查看/设置事务提交方式
+对于单条sql语句，数据库自动将其作为一个事务进行执行，这种事务被称为隐性事务</p>
+<p>要手动把多条sql语句作为一个事务执行，使用start transaction或者begin开启一个事务，使用commit提交一个事务，这种被称为显示事务</p>
+<pre><code class="language-sql"><span class="cm">/*方式一*/</span>
+<span class="o">#</span><span class="err">查看事务是否为自动提交，如果是</span><span class="mi">1</span><span class="err">则是，</span><span class="mi">0</span><span class="err">则不是</span>
+<span class="k">select</span><span class="w"> </span><span class="o">@@</span><span class="n">autocommit</span><span class="p">;</span>
+<span class="o">#</span><span class="err">可以设置为手动</span>
+<span class="k">set</span><span class="w"> </span><span class="o">@@</span><span class="n">autocommit</span><span class="o">=</span><span class="mi">0</span><span class="p">;</span>
+
+<span class="cm">/*方式二*/</span>
+<span class="o">#</span><span class="err">开启事务</span>
+<span class="k">start</span><span class="w"> </span><span class="k">transaction</span><span class="p">;</span>
+<span class="k">begin</span><span class="p">;</span>
+</code></pre>
+<p>（2）提交事务</p>
+<pre><code class="language-sql"><span class="k">commit</span><span class="p">;</span>
+</code></pre>
+<p>（3）回滚事务</p>
+<pre><code class="language-sql"><span class="k">rollback</span><span class="p">;</span>
+</code></pre>
+<h2 id="四大特性（acid）">四大特性（acid）</h2>
+<p>（1） 原子性
+一个事务中的所有操作，要么全部成功完成，要么出现问题，回滚，全部都不完成，不会出现完成一半
+（2）一致性
+事务开始和事务完成后，数据库的完整性没有被破坏。
+（3）隔离性
+可以防止多个并发事务交叉执行时，导致数据的不一致。事务隔离分为不同的的级别，包括：读未提交(read uncommitted)、读提交(read committed)、可重复读(repeatable read)和串行化(serializable)
+（4）持久性
+事务结束后，对数据的修改是持久的，不会因为关闭系统就丢失了</p>
+<h2 id="并发事务问题">并发事务问题</h2>
+<p>A事务和B事务在同时操作数据库引发的一些问题</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>脏读</td>
+<td>一个事务读取到另一个事务还没有提交的数据</td>
+</tr>
+<tr>
+<td>不可重复读</td>
+<td>一个事务先后读取一个数据，前后不一致</td>
+</tr>
+<tr>
+<td>幻读</td>
+<td>一个事务按照条件查询数据时，插入数据时又发现有这一行</td>
+</tr>
+</tbody>
+</table>
+<h2 id="事务隔离级别问题">事务隔离级别问题</h2>
+<p>mysql默认的隔离级别是repeatable read
+隔离等级越高，性能越差</p>
+<table>
+<thead>
+<tr>
+<th>隔离级别</th>
+<th>脏读（dirty read）</th>
+<th>不可重复读（nonrepeatable read）</th>
+<th>幻读（phantom read）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读未提交</td>
+<td>可能</td>
+<td>可能</td>
+<td>可能</td>
+</tr>
+<tr>
+<td>读提交</td>
+<td>不可能</td>
+<td>可能</td>
+<td>可能</td>
+</tr>
+<tr>
+<td>可重复读</td>
+<td>不可能</td>
+<td>不可能</td>
+<td>可能</td>
+</tr>
+<tr>
+<td>串行化</td>
+<td>不可能</td>
+<td>不可能</td>
+<td>不可能</td>
+</tr>
+<tr>
+<td>（1）查看当前事务的隔离级别</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql"><span class="k">select</span><span class="w"> </span><span class="o">@@</span><span class="n">transaction_isolation</span>
+</code></pre>
+<p>（2）设置隔离级别</p>
+<pre><code class="language-sql"><span class="k">set</span><span class="w"> </span><span class="p">[</span><span class="k">session</span><span class="o">|</span><span class="k">global</span><span class="p">]</span><span class="w"> </span><span class="k">transaction</span><span class="w"> </span><span class="k">isolation</span><span class="w"> </span><span class="k">level</span><span class="w"> </span><span class="p">[</span><span class="k">read</span><span class="w"> </span><span class="k">uncommitted</span><span class="p">][</span><span class="k">read</span><span class="w"> </span><span class="k">committed</span><span class="p">][</span><span class="k">repeatable</span><span class="w"> </span><span class="k">read</span><span class="p">][</span><span class="k">serializable</span><span class="p">]</span>
+</code></pre>
+</div></article></main><aside class="right"><div class="outline"><div class="sidebar-label">ON THIS PAGE</div><a class="toc-h2" href="#%E7%AE%80%E4%BB%8B">简介</a><a class="toc-h2" href="#%E4%BA%8B%E5%8A%A1%E6%93%8D%E4%BD%9C">事务操作</a><a class="toc-h2" href="#%E5%9B%9B%E5%A4%A7%E7%89%B9%E6%80%A7%EF%BC%88acid%EF%BC%89">四大特性（acid）</a><a class="toc-h2" href="#%E5%B9%B6%E5%8F%91%E4%BA%8B%E5%8A%A1%E9%97%AE%E9%A2%98">并发事务问题</a><a class="toc-h2" href="#%E4%BA%8B%E5%8A%A1%E9%9A%94%E7%A6%BB%E7%BA%A7%E5%88%AB%E9%97%AE%E9%A2%98">事务隔离级别问题</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li>暂无反向链接</li></ul></div></aside></div>
+<footer><span>© 2026 Mersolceil</span><span>Built with Markdown · <a href="https://github.com/Mersolceil">GitHub</a></span></footer>
+<dialog id="search"><div class="search-head"><input id="query" aria-label="搜索关键词" placeholder="搜索标题或正文…"><button id="search-close" aria-label="关闭搜索">Esc</button></div><div id="results"></div></dialog></body></html>
