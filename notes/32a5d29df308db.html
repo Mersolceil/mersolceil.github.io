@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="模式 模式 进入方式 用途 Normal Esc 导航、执行命令 Insert i / a / o 编辑文本 Visual v / V / Ctrl+v 选中文本 Command : 执行 ex 命令 基础操作 移动 h j k l ← ↓ ↑ → 方向键 w / b 下/上一个单词 0 / $ 行首 / 行"><meta property="og:title" content="Vim 使用指南 · Mersolceil"><meta property="og:description" content="模式 模式 进入方式 用途 Normal Esc 导航、执行命令 Insert i / a / o 编辑文本 Visual v / V / Ctrl+v 选中文本 Command : 执行 ex 命令 基础操作 移动 h j k l ← ↓ ↑ → 方向键 w / b 下/上一个单词 0 / $ 行首 / 行"><meta property="og:type" content="article"><link rel="canonical" href="https://mersolceil.top/notes/32a5d29df308db.html"><meta property="og:url" content="https://mersolceil.top/notes/32a5d29df308db.html"><meta property="og:image" content="https://mersolceil.top/assets/profile-avatar.jpg"><script>try{document.documentElement.dataset.theme=localStorage.getItem('mersolceil-theme-v2')||'dark'}catch(e){}</script><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><meta name="robots" content="index,follow"><meta name="referrer" content="no-referrer"><title>Vim 使用指南 · Mersolceil</title><link rel="stylesheet" href="../assets/style.css?v=ad1bc8bf2a"><script src="../assets/app.js?v=85d35c5b76" defer></script></head>
+<body data-base="../" data-search-index="../assets/search-index.js?v=6d59c6be04" class="page-reader"><header><div class="header-inner"><a class="wordmark" href="../index.html">Mersolceil</a><nav><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></nav><div class="tools"><button id="search-open" aria-label="搜索笔记"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="theme" aria-label="切换主题">☼</button><button id="menu" aria-label="目录" aria-expanded="false">☰</button></div></div></header>
+<aside class="sidebar" id="sidebar" aria-label="移动导航"><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></aside><div class="layout reader"><main id="main"><div class="breadcrumb"><a href="../notes.html">‹ Notes</a> / <a href="../notes.html?scope=personal&amp;category=tools">开发工具</a></div><article><div class="tag-row article-tags"><span>开发工具</span><span>Note</span></div><h1>Vim 使用指南</h1><p class="article-meta">Mersolceil · 开发工具</p><details class="mobile-outline"><summary>本页目录与反向链接</summary><a class="toc-h2" href="#%E6%A8%A1%E5%BC%8F">模式</a><a class="toc-h2" href="#%E5%9F%BA%E7%A1%80%E6%93%8D%E4%BD%9C">基础操作</a><a class="toc-h3" href="#%E7%A7%BB%E5%8A%A8">移动</a><a class="toc-h3" href="#%E7%BC%96%E8%BE%91">编辑</a><a class="toc-h3" href="#%E9%80%89%E6%8B%A9%E4%B8%8E%E6%93%8D%E4%BD%9C">选择与操作</a><a class="toc-h3" href="#%E6%90%9C%E7%B4%A2%E6%9B%BF%E6%8D%A2">搜索替换</a><a class="toc-h2" href="#%E6%96%87%E4%BB%B6%E4%B8%8E%E7%AA%97%E5%8F%A3">文件与窗口</a><a class="toc-h2" href="#%E5%AE%9E%E7%94%A8%E6%8A%80%E5%B7%A7">实用技巧</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li>暂无反向链接</li></ul></details><div class="prose"><h2 id="模式">模式</h2>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>进入方式</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal</td>
+<td><code>Esc</code></td>
+<td>导航、执行命令</td>
+</tr>
+<tr>
+<td>Insert</td>
+<td><code>i</code> / <code>a</code> / <code>o</code></td>
+<td>编辑文本</td>
+</tr>
+<tr>
+<td>Visual</td>
+<td><code>v</code> / <code>V</code> / <code>Ctrl+v</code></td>
+<td>选中文本</td>
+</tr>
+<tr>
+<td>Command</td>
+<td><code>:</code></td>
+<td>执行 ex 命令</td>
+</tr>
+</tbody>
+</table>
+<h2 id="基础操作">基础操作</h2>
+<h3 id="移动">移动</h3>
+<pre><code>h j k l        ← ↓ ↑ → 方向键
+w / b          下/上一个单词
+0 / $          行首 / 行尾
+gg / G         文件开头 / 文件末尾
+:n             跳转到第 n 行
+Ctrl+d / Ctrl+u   下/上翻半页
+</code></pre>
+<h3 id="编辑">编辑</h3>
+<pre><code>i       光标前插入
+a       光标后插入
+o       下一行插入新行
+O       上一行插入新行
+x       删除光标下字符
+dd      删除整行
+yy      复制整行
+p       粘贴到光标后
+u       undo
+Ctrl+r  redo
+.       重复上一次操作
+</code></pre>
+<h3 id="选择与操作">选择与操作</h3>
+<pre><code>v       字符选择
+V       行选择
+Ctrl+v  块选择
+d       删除选中
+y       复制选中
+&gt; / &lt;   缩进 / 反缩进
+</code></pre>
+<h3 id="搜索替换">搜索替换</h3>
+<pre><code>/pattern        向下搜索
+?pattern        向上搜索
+n / N           下一个 / 上一个匹配
+:%s/old/new/g   全文替换
+:%s/old/new/gc  全文替换（逐个确认）
+</code></pre>
+<h2 id="文件与窗口">文件与窗口</h2>
+<pre><code>:w          保存
+:q          退出
+:wq / ZZ    保存并退出
+:q!         强制退出（不保存）
+:e file     打开文件
+:split / :vsplit   水平 / 垂直分屏
+Ctrl+w + hjkl      切换分屏
+</code></pre>
+<h2 id="实用技巧">实用技巧</h2>
+<ul>
+<li><code>ciw</code> — 删除当前单词并进入插入模式（change inner word）</li>
+<li><code>ci&quot;</code> / <code>ci(</code> — 修改引号 / 括号内的内容</li>
+<li><code>dt&lt;char&gt;</code> — 删除直到指定字符</li>
+<li><code>:%!xxd</code> — 十六进制模式查看 / 编辑二进制文件</li>
+<li><code>:set nu</code> — 显示行号</li>
+<li><code>:set wrap</code> — 自动换行</li>
+</ul>
+</div></article></main><aside class="right"><div class="outline"><div class="sidebar-label">ON THIS PAGE</div><a class="toc-h2" href="#%E6%A8%A1%E5%BC%8F">模式</a><a class="toc-h2" href="#%E5%9F%BA%E7%A1%80%E6%93%8D%E4%BD%9C">基础操作</a><a class="toc-h3" href="#%E7%A7%BB%E5%8A%A8">移动</a><a class="toc-h3" href="#%E7%BC%96%E8%BE%91">编辑</a><a class="toc-h3" href="#%E9%80%89%E6%8B%A9%E4%B8%8E%E6%93%8D%E4%BD%9C">选择与操作</a><a class="toc-h3" href="#%E6%90%9C%E7%B4%A2%E6%9B%BF%E6%8D%A2">搜索替换</a><a class="toc-h2" href="#%E6%96%87%E4%BB%B6%E4%B8%8E%E7%AA%97%E5%8F%A3">文件与窗口</a><a class="toc-h2" href="#%E5%AE%9E%E7%94%A8%E6%8A%80%E5%B7%A7">实用技巧</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li>暂无反向链接</li></ul></div></aside></div>
+<footer><span>© 2026 Mersolceil</span><span>Built with Markdown · <a href="https://github.com/Mersolceil">GitHub</a></span></footer>
+<dialog id="search"><div class="search-head"><input id="query" aria-label="搜索关键词" placeholder="搜索标题或正文…"><button id="search-close" aria-label="关闭搜索">Esc</button></div><div id="results"></div></dialog></body></html>

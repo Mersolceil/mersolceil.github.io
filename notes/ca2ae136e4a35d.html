@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="1. 它解决什么问题 Future 能等待一个结果，却不便表达“结果出来后转换、再调用另一服务、把两个请求结果合并”。 CompletableFuture&lt;T&gt; 同时是可完成的 Future 与可组合的阶段。每个阶段可能正常完成或 异常完成 ；组合函数决定错误如何传播。 runAsync(Runnable, "><meta property="og:title" content="CompletableFuture：异步任务与组合 · Mersolceil"><meta property="og:description" content="1. 它解决什么问题 Future 能等待一个结果，却不便表达“结果出来后转换、再调用另一服务、把两个请求结果合并”。 CompletableFuture&lt;T&gt; 同时是可完成的 Future 与可组合的阶段。每个阶段可能正常完成或 异常完成 ；组合函数决定错误如何传播。 runAsync(Runnable, "><meta property="og:type" content="article"><link rel="canonical" href="https://mersolceil.top/notes/ca2ae136e4a35d.html"><meta property="og:url" content="https://mersolceil.top/notes/ca2ae136e4a35d.html"><meta property="og:image" content="https://mersolceil.top/assets/profile-avatar.jpg"><script>try{document.documentElement.dataset.theme=localStorage.getItem('mersolceil-theme-v2')||'dark'}catch(e){}</script><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><meta name="robots" content="index,follow"><meta name="referrer" content="no-referrer"><title>CompletableFuture：异步任务与组合 · Mersolceil</title><link rel="stylesheet" href="../assets/style.css?v=ad1bc8bf2a"><script src="../assets/app.js?v=85d35c5b76" defer></script></head>
+<body data-base="../" data-search-index="../assets/search-index.js?v=6d59c6be04" class="page-reader"><header><div class="header-inner"><a class="wordmark" href="../index.html">Mersolceil</a><nav><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></nav><div class="tools"><button id="search-open" aria-label="搜索笔记"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="theme" aria-label="切换主题">☼</button><button id="menu" aria-label="目录" aria-expanded="false">☰</button></div></div></header>
+<aside class="sidebar" id="sidebar" aria-label="移动导航"><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></aside><div class="layout reader"><main id="main"><div class="breadcrumb"><a href="../notes.html">‹ Notes</a> / <a href="../notes.html?scope=personal&amp;category=backend">Backend</a></div><article><div class="tag-row article-tags"><span>Backend</span><span>Note</span></div><h1>CompletableFuture：异步任务与组合</h1><p class="article-meta">Mersolceil · Backend</p><details class="mobile-outline"><summary>本页目录与反向链接</summary><a class="toc-h2" href="#1.-%E5%AE%83%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98">1. 它解决什么问题</a><a class="toc-h2" href="#2.-%E6%9C%80%E5%B8%B8%E7%94%A8-API-%E9%80%9F%E6%9F%A5">2. 最常用 API 速查</a><a class="toc-h2" href="#3.-%E5%AE%8C%E6%95%B4%E7%A4%BA%E4%BE%8B%EF%BC%9A%E5%B9%B6%E8%A1%8C%E8%8E%B7%E5%8F%96%E5%B9%B6%E7%BB%84%E5%90%88">3. 完整示例：并行获取并组合</a><a class="toc-h2" href="#4.-%E4%B8%B2%E8%A1%8C%E4%BE%9D%E8%B5%96%E3%80%81%E5%85%A8%E9%83%A8%E7%BB%93%E6%9E%9C%E4%B8%8E%E9%94%99%E8%AF%AF">4. 串行依赖、全部结果与错误</a><a class="toc-h2" href="#5.-%E5%8F%96%E6%B6%88%E3%80%81%E8%B6%85%E6%97%B6%E4%B8%8E%E5%B7%A5%E7%A8%8B%E8%A7%84%E5%88%99">5. 取消、超时与工程规则</a><a class="toc-h2" href="#%E7%9B%B8%E5%85%B3%E7%AC%94%E8%AE%B0">相关笔记</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li><a href="d1ff0774051a4d.html">Java 线程池、Future 与任务生命周期</a></li></ul></details><div class="prose"><h2 id="1.-它解决什么问题">1. 它解决什么问题</h2>
+<p><code>Future</code> 能等待一个结果，却不便表达“结果出来后转换、再调用另一服务、把两个请求结果合并”。<code>CompletableFuture&lt;T&gt;</code> 同时是可完成的 Future 与可组合的阶段。每个阶段可能正常完成或<strong>异常完成</strong>；组合函数决定错误如何传播。</p>
+<p><code>runAsync(Runnable, executor)</code> 返回 <code>CompletableFuture&lt;Void&gt;</code>；<code>supplyAsync(Supplier&lt;T&gt;, executor)</code> 返回值。省略 executor 的异步方法通常使用公共 ForkJoinPool（具体执行细节见 API）；后端项目通常明确传入受管理的执行器，避免与别的任务争同一共享池。</p>
+<h2 id="2.-最常用-API-速查">2. 最常用 API 速查</h2>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>参数</th>
+<th>返回/时机</th>
+<th>常见用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>supplyAsync(supplier, executor)</code></td>
+<td>产生值的函数、执行器</td>
+<td><code>CompletableFuture&lt;T&gt;</code></td>
+<td>启动异步计算</td>
+</tr>
+<tr>
+<td><code>thenApply(fn)</code></td>
+<td><code>T → U</code></td>
+<td><code>CompletableFuture&lt;U&gt;</code></td>
+<td>同步变换结果</td>
+</tr>
+<tr>
+<td><code>thenApplyAsync(fn, executor)</code></td>
+<td><code>T → U</code>、执行器</td>
+<td>在指定执行器安排阶段</td>
+<td>阶段需独立调度</td>
+</tr>
+<tr>
+<td><code>thenAccept(action)</code></td>
+<td>消费结果</td>
+<td><code>CompletableFuture&lt;Void&gt;</code></td>
+<td>记录/发送后续动作</td>
+</tr>
+<tr>
+<td><code>thenCompose(fn)</code></td>
+<td><code>T → CompletionStage&lt;U&gt;</code></td>
+<td><code>CompletableFuture&lt;U&gt;</code></td>
+<td>串行异步依赖，展平嵌套 Future</td>
+</tr>
+<tr>
+<td><code>thenCombine(other, fn)</code></td>
+<td>另一个阶段、二参数函数</td>
+<td>合并两结果</td>
+<td>并行请求汇总</td>
+</tr>
+<tr>
+<td><code>allOf(futures...)</code></td>
+<td>多个 Future</td>
+<td><code>CompletableFuture&lt;Void&gt;</code></td>
+<td>等全部结束，结果需逐个取</td>
+</tr>
+<tr>
+<td><code>anyOf(futures...)</code></td>
+<td>多个 Future</td>
+<td><code>CompletableFuture&lt;Object&gt;</code></td>
+<td>任一完成就继续</td>
+</tr>
+<tr>
+<td><code>exceptionally(fn)</code></td>
+<td>异常 → 后备值</td>
+<td>同类型 Future</td>
+<td>失败时降级</td>
+</tr>
+<tr>
+<td><code>handle(fn)</code></td>
+<td><code>(value,error) → result</code></td>
+<td>新 Future</td>
+<td>成功/失败都处理</td>
+</tr>
+<tr>
+<td><code>whenComplete(action)</code></td>
+<td><code>(value,error)</code></td>
+<td>同类型 Future</td>
+<td>观察/日志；不是恢复 API</td>
+</tr>
+<tr>
+<td><code>orTimeout(t,unit)</code></td>
+<td>时长、单位</td>
+<td>超时后异常完成<strong>当前阶段</strong></td>
+<td>设置完成期限</td>
+</tr>
+<tr>
+<td><code>completeOnTimeout(v,t,unit)</code></td>
+<td>后备值、时长、单位</td>
+<td>超时后正常完成<strong>当前阶段</strong></td>
+<td>降级</td>
+</tr>
+<tr>
+<td><code>join()</code> / <code>get()</code></td>
+<td>无</td>
+<td>阻塞取结果</td>
+<td><code>join</code> 抛未受检 <code>CompletionException</code>；<code>get</code> 抛受检异常</td>
+</tr>
+</tbody>
+</table>
+<p>非 <code>Async</code> 的后续阶段可能由完成前一阶段的线程执行，也可能由注册阶段的线程执行（如果前一阶段已完成）；<strong>不要假设固定线程</strong>。<code>Async</code> 版本明确调度，但又有排队开销。<code>thenCompose</code> 对应类似 monadic flatMap：避免 <code>CompletableFuture&lt;CompletableFuture&lt;T&gt;&gt;</code>。</p>
+<h2 id="3.-完整示例：并行获取并组合">3. 完整示例：并行获取并组合</h2>
+<pre><code class="language-java"><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.concurrent.*</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Main</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">static</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">user</span><span class="p">(</span><span class="kt">long</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">"user-"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">id</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">points</span><span class="p">(</span><span class="kt">long</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">120</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">ExecutorService</span><span class="w"> </span><span class="n">pool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Executors</span><span class="p">.</span><span class="na">newFixedThreadPool</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span>
+<span class="w">                    </span><span class="n">CompletableFuture</span><span class="p">.</span><span class="na">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">user</span><span class="p">(</span><span class="mi">7</span><span class="p">),</span><span class="w"> </span><span class="n">pool</span><span class="p">);</span>
+<span class="w">            </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">score</span><span class="w"> </span><span class="o">=</span>
+<span class="w">                    </span><span class="n">CompletableFuture</span><span class="p">.</span><span class="na">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">points</span><span class="p">(</span><span class="mi">7</span><span class="p">),</span><span class="w"> </span><span class="n">pool</span><span class="p">);</span>
+<span class="w">            </span><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">.</span><span class="na">thenCombine</span><span class="p">(</span><span class="n">score</span><span class="p">,</span>
+<span class="w">                    </span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">" points="</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">s</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">orTimeout</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">TimeUnit</span><span class="p">.</span><span class="na">SECONDS</span><span class="p">)</span>
+<span class="w">                    </span><span class="p">.</span><span class="na">exceptionally</span><span class="p">(</span><span class="n">ex</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"temporarily unavailable"</span><span class="p">);</span>
+<span class="w">            </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">summary</span><span class="p">.</span><span class="na">join</span><span class="p">());</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<p>两个 <code>supplyAsync</code> 并行提交；<code>thenCombine</code> 需两者正常完成才执行。<code>orTimeout</code> 让结果超时完成，<strong>不保证底层任务被中断或取消</strong>；超时后的资源占用仍需由任务或下游调用自己控制。<code>exceptionally</code> 可能吞掉真正错误，降级前应记录并区分故障类型。</p>
+<h2 id="4.-串行依赖、全部结果与错误">4. 串行依赖、全部结果与错误</h2>
+<pre><code class="language-java"><span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">User</span><span class="o">&gt;</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">loadUser</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
+<span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">Order</span><span class="o">&gt;</span><span class="w"> </span><span class="n">latest</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">user</span><span class="p">.</span><span class="na">thenCompose</span><span class="p">(</span><span class="n">u</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">loadLatestOrder</span><span class="p">(</span><span class="n">u</span><span class="p">.</span><span class="na">id</span><span class="p">()));</span>
+
+<span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="p">.</span><span class="na">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"A"</span><span class="p">,</span><span class="w"> </span><span class="n">pool</span><span class="p">);</span>
+<span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="p">.</span><span class="na">supplyAsync</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"B"</span><span class="p">,</span><span class="w"> </span><span class="n">pool</span><span class="p">);</span>
+<span class="n">CompletableFuture</span><span class="o">&lt;</span><span class="n">Void</span><span class="o">&gt;</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CompletableFuture</span><span class="p">.</span><span class="na">allOf</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+<span class="n">all</span><span class="p">.</span><span class="na">join</span><span class="p">();</span>
+<span class="n">String</span><span class="w"> </span><span class="n">combined</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="na">join</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="na">join</span><span class="p">();</span><span class="w"> </span><span class="c1">// allOf 本身不返回 List&lt;T&gt;</span>
+</code></pre>
+<p>这里 <code>loadUser</code>、<code>loadLatestOrder</code>、<code>User</code>、<code>Order</code>、<code>pool</code> 是应用自定义的示意类型/变量。<code>allOf</code> 的任一子任务异常会令整体异常完成；它不会取消其他任务。需要聚合每个结果时，在 <code>allOf</code> 成功完成后逐个 <code>join</code>，或构造专门的组合函数。</p>
+<pre><code class="language-java"><span class="n">future</span><span class="p">.</span><span class="na">whenComplete</span><span class="p">((</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="n">error</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">log</span><span class="p">(</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="n">error</span><span class="p">));</span><span class="w"> </span><span class="c1">// 观察，原异常仍传播</span>
+<span class="n">future</span><span class="p">.</span><span class="na">exceptionally</span><span class="p">(</span><span class="n">error</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">fallback</span><span class="p">());</span><span class="w">                </span><span class="c1">// 转成后备值</span>
+<span class="n">future</span><span class="p">.</span><span class="na">handle</span><span class="p">((</span><span class="n">value</span><span class="p">,</span><span class="w"> </span><span class="n">error</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">fallback</span><span class="p">());</span>
+</code></pre>
+<p><code>whenComplete</code> 的回调若也抛异常，结果行为要结合原阶段是否已异常；它主要用于观察，不应承载复杂恢复。<code>exceptionally</code> 的 <code>Throwable</code> 可能是 <code>CompletionException</code> 包装，诊断时看 <code>getCause()</code>。<code>join()</code> 在当前线程阻塞；一个单线程执行器中的任务若等待同池中尚未执行的任务，可能死锁/线程饥饿。</p>
+<h2 id="5.-取消、超时与工程规则">5. 取消、超时与工程规则</h2>
+<p><code>cancel(true)</code> 可使 <code>CompletableFuture</code> 本身取消，但对由 <code>supplyAsync</code> 启动的底层工作，<strong>不能把它当作可靠中断机制</strong>；超时同理。真实 HTTP/数据库客户端还需自身连接/读取超时、限流和取消能力。组合阶段里不要随意做长时间阻塞操作；给 <code>...Async</code> 传合适执行器。业务链路上下文（日志 trace、权限）基于 <code>ThreadLocal</code> 时不会因组合自动跨线程传递。</p>
+<blockquote class="callout"><p><strong>TIP</strong><br>C++ 对照
+<code>std::future</code> 更接近只取一次结果的等待对象；<code>CompletableFuture</code> 多了标准化的回调与组合 API。关注异常路径和执行线程，比记住方法名更重要。</p>
+</blockquote>
+<h2 id="相关笔记">相关笔记</h2>
+<ul>
+<li><a href="d1ff0774051a4d.html">Java 线程池、Future 与任务生命周期</a></li>
+<li><a href="c7fc841e8c695b.html">Java 内存模型与 happens-before</a></li>
+</ul>
+</div></article></main><aside class="right"><div class="outline"><div class="sidebar-label">ON THIS PAGE</div><a class="toc-h2" href="#1.-%E5%AE%83%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98">1. 它解决什么问题</a><a class="toc-h2" href="#2.-%E6%9C%80%E5%B8%B8%E7%94%A8-API-%E9%80%9F%E6%9F%A5">2. 最常用 API 速查</a><a class="toc-h2" href="#3.-%E5%AE%8C%E6%95%B4%E7%A4%BA%E4%BE%8B%EF%BC%9A%E5%B9%B6%E8%A1%8C%E8%8E%B7%E5%8F%96%E5%B9%B6%E7%BB%84%E5%90%88">3. 完整示例：并行获取并组合</a><a class="toc-h2" href="#4.-%E4%B8%B2%E8%A1%8C%E4%BE%9D%E8%B5%96%E3%80%81%E5%85%A8%E9%83%A8%E7%BB%93%E6%9E%9C%E4%B8%8E%E9%94%99%E8%AF%AF">4. 串行依赖、全部结果与错误</a><a class="toc-h2" href="#5.-%E5%8F%96%E6%B6%88%E3%80%81%E8%B6%85%E6%97%B6%E4%B8%8E%E5%B7%A5%E7%A8%8B%E8%A7%84%E5%88%99">5. 取消、超时与工程规则</a><a class="toc-h2" href="#%E7%9B%B8%E5%85%B3%E7%AC%94%E8%AE%B0">相关笔记</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li><a href="d1ff0774051a4d.html">Java 线程池、Future 与任务生命周期</a></li></ul></div></aside></div>
+<footer><span>© 2026 Mersolceil</span><span>Built with Markdown · <a href="https://github.com/Mersolceil">GitHub</a></span></footer>
+<dialog id="search"><div class="search-head"><input id="query" aria-label="搜索关键词" placeholder="搜索标题或正文…"><button id="search-close" aria-label="关闭搜索">Esc</button></div><div id="results"></div></dialog></body></html>

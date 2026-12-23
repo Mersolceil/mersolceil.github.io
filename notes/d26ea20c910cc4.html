@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="curl 是命令行 HTTP 客户端。后端开发中常用它直接请求接口、检查健康状态、复现前端报错。每次先确认四样东西：请求方法、URL、请求头和请求体。 下面的命令适用于 macOS 的 zsh。端口和接口路径是示例，使用时替换成自己的。 发送常见请求 # GET：查看状态行、响应头和响应体 curl -i &#x27;"><meta property="og:title" content="curl 后端接口调试与命令速查 · Mersolceil"><meta property="og:description" content="curl 是命令行 HTTP 客户端。后端开发中常用它直接请求接口、检查健康状态、复现前端报错。每次先确认四样东西：请求方法、URL、请求头和请求体。 下面的命令适用于 macOS 的 zsh。端口和接口路径是示例，使用时替换成自己的。 发送常见请求 # GET：查看状态行、响应头和响应体 curl -i &#x27;"><meta property="og:type" content="article"><link rel="canonical" href="https://mersolceil.top/notes/d26ea20c910cc4.html"><meta property="og:url" content="https://mersolceil.top/notes/d26ea20c910cc4.html"><meta property="og:image" content="https://mersolceil.top/assets/profile-avatar.jpg"><script>try{document.documentElement.dataset.theme=localStorage.getItem('mersolceil-theme-v2')||'dark'}catch(e){}</script><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><meta name="robots" content="index,follow"><meta name="referrer" content="no-referrer"><title>curl 后端接口调试与命令速查 · Mersolceil</title><link rel="stylesheet" href="../assets/style.css?v=ad1bc8bf2a"><script src="../assets/app.js?v=85d35c5b76" defer></script></head>
+<body data-base="../" data-search-index="../assets/search-index.js?v=6d59c6be04" class="page-reader"><header><div class="header-inner"><a class="wordmark" href="../index.html">Mersolceil</a><nav><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></nav><div class="tools"><button id="search-open" aria-label="搜索笔记"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="theme" aria-label="切换主题">☼</button><button id="menu" aria-label="目录" aria-expanded="false">☰</button></div></div></header>
+<aside class="sidebar" id="sidebar" aria-label="移动导航"><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></aside><div class="layout reader"><main id="main"><div class="breadcrumb"><a href="../notes.html">‹ Notes</a> / <a href="../notes.html?scope=personal&amp;category=tools">开发工具</a></div><article><div class="tag-row article-tags"><span>开发工具</span><span>Note</span></div><h1>curl 后端接口调试与命令速查</h1><p class="article-meta">Mersolceil · 开发工具</p><details class="mobile-outline"><summary>本页目录与反向链接</summary><a class="toc-h2" href="#%E5%8F%91%E9%80%81%E5%B8%B8%E8%A7%81%E8%AF%B7%E6%B1%82">发送常见请求</a><a class="toc-h2" href="#%E8%A7%82%E5%AF%9F%E5%93%8D%E5%BA%94%E4%B8%8E%E6%8E%92%E6%9F%A5%E6%95%85%E9%9A%9C">观察响应与排查故障</a><a class="toc-h2" href="#%E5%81%A5%E5%BA%B7%E6%A3%80%E6%9F%A5%E5%92%8C%E9%80%80%E5%87%BA%E7%A0%81">健康检查和退出码</a><a class="toc-h2" href="#%E6%9C%AC%E5%9C%B0%E7%BB%83%E4%B9%A0">本地练习</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li>暂无反向链接</li></ul></details><div class="prose"><p>curl 是命令行 HTTP 客户端。后端开发中常用它直接请求接口、检查健康状态、复现前端报错。每次先确认四样东西：请求方法、URL、请求头和请求体。</p>
+<p>下面的命令适用于 macOS 的 zsh。端口和接口路径是示例，使用时替换成自己的。</p>
+<h2 id="发送常见请求">发送常见请求</h2>
+<pre><code class="language-bash"><span class="c1"># GET：查看状态行、响应头和响应体</span>
+curl<span class="w"> </span>-i<span class="w"> </span><span class="s1">'http://localhost:8000/health'</span>
+
+<span class="c1"># GET：把中文和空格编码后放进 URL 查询参数</span>
+curl<span class="w"> </span>-i<span class="w"> </span>-G<span class="w"> </span><span class="s1">'http://localhost:8000/search'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'q=操作系统 笔记'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--data-urlencode<span class="w"> </span><span class="s1">'limit=5'</span>
+
+<span class="c1"># POST JSON：-d 默认会发 POST，JSON 需要声明 Content-Type</span>
+curl<span class="w"> </span>-i<span class="w"> </span><span class="s1">'http://localhost:8000/users'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"name":"Ada"}'</span>
+
+<span class="c1"># PATCH JSON：明确指定方法，只调用自己的测试接口</span>
+curl<span class="w"> </span>-i<span class="w"> </span>-X<span class="w"> </span>PATCH<span class="w"> </span><span class="s1">'http://localhost:8000/users/42'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"name":"Ada Lovelace"}'</span>
+
+<span class="c1"># 上传文件：-F 生成 multipart/form-data，file 要与后端字段名一致</span>
+curl<span class="w"> </span>-i<span class="w"> </span><span class="s1">'http://localhost:8000/upload'</span><span class="w"> </span>-F<span class="w"> </span><span class="s1">'file=@./sample.txt'</span>
+
+<span class="c1"># 鉴权：TOKEN 由本地环境提供</span>
+curl<span class="w"> </span>-i<span class="w"> </span><span class="s1">'http://localhost:8000/me'</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer </span><span class="si">${</span><span class="nv">TOKEN</span><span class="si">}</span><span class="s2">"</span>
+</code></pre>
+<ul>
+<li>用单引号包住固定 URL 和 JSON，避免 shell 解释 <code>&amp;</code> 等字符。需要展开变量时用双引号。</li>
+<li>JSON 已经保存在文件里，可以把 <code>-d '...'</code> 换成 <code>--data-binary @payload.json</code>，保留 JSON 请求头。</li>
+<li><code>Content-Type</code> 描述发出去的请求体格式，<code>Accept</code> 表示希望收到的响应格式。</li>
+<li>浏览器开发者工具里的 <strong>Copy as cURL</strong> 能复现前端请求。分享命令或日志前，先删掉 Cookie、Authorization 和其他凭据。</li>
+</ul>
+<h2 id="观察响应与排查故障">观察响应与排查故障</h2>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-i</code></td>
+<td>同时显示响应状态行、响应头和响应体</td>
+</tr>
+<tr>
+<td><code>-I</code></td>
+<td>发送 HEAD 请求，适合看头部；有些接口只实现了 GET</td>
+</tr>
+<tr>
+<td><code>-v</code></td>
+<td>显示连接和请求、响应细节；输出可能包含敏感请求头</td>
+</tr>
+<tr>
+<td><code>-L</code></td>
+<td>跟随重定向。调试 3xx 时先用 <code>-i</code> 查看 <code>Location</code></td>
+</tr>
+<tr>
+<td><code>-sS</code></td>
+<td>隐藏进度条，保留错误提示</td>
+</tr>
+<tr>
+<td><code>-o 文件名</code></td>
+<td>把响应体写入文件</td>
+</tr>
+<tr>
+<td><code>-N</code></td>
+<td>关闭 curl 自身的输出缓冲，便于观察 SSE 流</td>
+</tr>
+<tr>
+<td><code>--connect-timeout 2</code></td>
+<td>给连接阶段最多 2 秒</td>
+</tr>
+<tr>
+<td><code>--max-time 5</code></td>
+<td>给整个请求最多 5 秒</td>
+</tr>
+</tbody>
+</table>
+<p>先看有没有收到 HTTP 状态码。连接被拒绝时，检查服务是否启动、端口是否正确。拿到 HTTP 响应后，按状态码缩小范围。</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>优先检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>400 / 422</td>
+<td>参数名、类型、必填项和 JSON 格式</td>
+</tr>
+<tr>
+<td>401 / 403</td>
+<td>是否带鉴权、凭据是否有效、账号是否有权限</td>
+</tr>
+<tr>
+<td>404 / 405</td>
+<td>URL 前缀、路由和 HTTP 方法</td>
+</tr>
+<tr>
+<td>415</td>
+<td>请求体格式和 <code>Content-Type</code></td>
+</tr>
+<tr>
+<td>5xx</td>
+<td>后端日志，若响应提供请求 ID，用它关联日志</td>
+</tr>
+<tr>
+<td>curl 成功，浏览器报 CORS</td>
+<td>查看浏览器预检请求和服务端跨域配置。curl 本身不执行浏览器的 CORS 检查</td>
+</tr>
+</tbody>
+</table>
+<h2 id="健康检查和退出码">健康检查和退出码</h2>
+<pre><code class="language-bash">curl<span class="w"> </span>-sS<span class="w"> </span>--fail-with-body<span class="w"> </span>--connect-timeout<span class="w"> </span><span class="m">2</span><span class="w"> </span>--max-time<span class="w"> </span><span class="m">5</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-w<span class="w"> </span><span class="s1">'\nHTTP %{http_code} | total=%{time_total}s\n'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s1">'http://localhost:8000/health'</span>
+<span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
+</code></pre>
+<p><code>HTTP 404</code> 是服务器的响应状态，<code>echo $?</code> 看到的是 curl 的进程退出码。默认情况下，收到 404 时 curl 仍可能退出为 0。<code>--fail-with-body</code> 会让 HTTP 400 及以上响应返回非零退出码，并保留错误正文。该选项从 curl 7.76.0 开始支持，可用 <code>curl --version</code> 查看版本。</p>
+<h2 id="本地练习">本地练习</h2>
+<p>在终端用 Python 启动临时 HTTP 服务，再开一个终端执行以下请求。</p>
+<pre><code class="language-bash"><span class="c1"># 终端 A：只在本机监听，使用临时空目录</span>
+<span class="nv">curl_demo_dir</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>mktemp<span class="w"> </span>-d<span class="k">)</span><span class="s2">"</span>
+python3<span class="w"> </span>-m<span class="w"> </span>http.server<span class="w"> </span><span class="m">8765</span><span class="w"> </span>--bind<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--directory<span class="w"> </span><span class="s2">"</span><span class="nv">$curl_demo_dir</span><span class="s2">"</span>
+</code></pre>
+<pre><code class="language-bash"><span class="c1"># 终端 B</span>
+curl<span class="w"> </span>-i<span class="w"> </span><span class="s1">'http://127.0.0.1:8765/'</span>
+curl<span class="w"> </span>-i<span class="w"> </span><span class="s1">'http://127.0.0.1:8765/missing'</span>
+<span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span><span class="w">  </span><span class="c1"># 默认通常是 0</span>
+curl<span class="w"> </span>-sS<span class="w"> </span>--fail-with-body<span class="w"> </span><span class="s1">'http://127.0.0.1:8765/missing'</span>
+<span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span><span class="w">  </span><span class="c1"># 22</span>
+</code></pre>
+<p>观察正常响应和 404 响应的状态、头和正文，再比较两次 404 的退出码。练习完成后，在终端 A 按 Ctrl+C 停止服务。</p>
+<p>参考：<a href="https://curl.se/docs/manpage.html" rel="noopener noreferrer">curl 官方手册</a></p>
+</div></article></main><aside class="right"><div class="outline"><div class="sidebar-label">ON THIS PAGE</div><a class="toc-h2" href="#%E5%8F%91%E9%80%81%E5%B8%B8%E8%A7%81%E8%AF%B7%E6%B1%82">发送常见请求</a><a class="toc-h2" href="#%E8%A7%82%E5%AF%9F%E5%93%8D%E5%BA%94%E4%B8%8E%E6%8E%92%E6%9F%A5%E6%95%85%E9%9A%9C">观察响应与排查故障</a><a class="toc-h2" href="#%E5%81%A5%E5%BA%B7%E6%A3%80%E6%9F%A5%E5%92%8C%E9%80%80%E5%87%BA%E7%A0%81">健康检查和退出码</a><a class="toc-h2" href="#%E6%9C%AC%E5%9C%B0%E7%BB%83%E4%B9%A0">本地练习</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li>暂无反向链接</li></ul></div></aside></div>
+<footer><span>© 2026 Mersolceil</span><span>Built with Markdown · <a href="https://github.com/Mersolceil">GitHub</a></span></footer>
+<dialog id="search"><div class="search-head"><input id="query" aria-label="搜索关键词" placeholder="搜索标题或正文…"><button id="search-close" aria-label="关闭搜索">Esc</button></div><div id="results"></div></dialog></body></html>

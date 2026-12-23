@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://mersolceil.github.io/sitemap.xml
+Sitemap: https://mersolceil.top/sitemap.xml

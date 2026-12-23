@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="1. 为什么需要执行器 任务提交与线程管理分离：控制线程数、复用平台线程、管理排队/拒绝/关闭。 Executor.execute(Runnable) 不直接返回结果； ExecutorService.submit(Callable&lt;T&gt;) 返回 Future&lt;T&gt; 。线程池不是容量魔法：无界队列会堆积延迟和"><meta property="og:title" content="Java 线程池、Future 与任务生命周期 · Mersolceil"><meta property="og:description" content="1. 为什么需要执行器 任务提交与线程管理分离：控制线程数、复用平台线程、管理排队/拒绝/关闭。 Executor.execute(Runnable) 不直接返回结果； ExecutorService.submit(Callable&lt;T&gt;) 返回 Future&lt;T&gt; 。线程池不是容量魔法：无界队列会堆积延迟和"><meta property="og:type" content="article"><link rel="canonical" href="https://mersolceil.top/notes/d1ff0774051a4d.html"><meta property="og:url" content="https://mersolceil.top/notes/d1ff0774051a4d.html"><meta property="og:image" content="https://mersolceil.top/assets/profile-avatar.jpg"><script>try{document.documentElement.dataset.theme=localStorage.getItem('mersolceil-theme-v2')||'dark'}catch(e){}</script><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><meta name="robots" content="index,follow"><meta name="referrer" content="no-referrer"><title>Java 线程池、Future 与任务生命周期 · Mersolceil</title><link rel="stylesheet" href="../assets/style.css?v=ad1bc8bf2a"><script src="../assets/app.js?v=85d35c5b76" defer></script></head>
+<body data-base="../" data-search-index="../assets/search-index.js?v=6d59c6be04" class="page-reader"><header><div class="header-inner"><a class="wordmark" href="../index.html">Mersolceil</a><nav><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></nav><div class="tools"><button id="search-open" aria-label="搜索笔记"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="theme" aria-label="切换主题">☼</button><button id="menu" aria-label="目录" aria-expanded="false">☰</button></div></div></header>
+<aside class="sidebar" id="sidebar" aria-label="移动导航"><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a></aside><div class="layout reader"><main id="main"><div class="breadcrumb"><a href="../notes.html">‹ Notes</a> / <a href="../notes.html?scope=personal&amp;category=backend">Backend</a></div><article><div class="tag-row article-tags"><span>Backend</span><span>Note</span></div><h1>Java 线程池、Future 与任务生命周期</h1><p class="article-meta">Mersolceil · Backend</p><details class="mobile-outline"><summary>本页目录与反向链接</summary><a class="toc-h2" href="#1.-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E6%89%A7%E8%A1%8C%E5%99%A8">1. 为什么需要执行器</a><a class="toc-h2" href="#2.-ThreadPoolExecutor-%E5%85%AD%E7%BB%84%E6%A0%B8%E5%BF%83%E5%8F%82%E6%95%B0">2. ThreadPoolExecutor 六组核心参数</a><a class="toc-h3" href="#%E6%8B%92%E7%BB%9D%E7%AD%96%E7%95%A5">拒绝策略</a><a class="toc-h2" href="#3.-%E6%AD%A3%E7%A1%AE%E5%85%B3%E9%97%AD%E4%B8%8E%E4%B8%AD%E6%96%AD">3. 正确关闭与中断</a><a class="toc-h2" href="#4.-Future-%E4%B8%8E%E5%B7%A5%E7%A8%8B%E9%99%90%E5%88%B6">4. Future 与工程限制</a><a class="toc-h2" href="#%E7%9B%B8%E5%85%B3%E7%AC%94%E8%AE%B0">相关笔记</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li><a href="c7fc841e8c695b.html">Java 内存模型与 happens-before</a></li><li><a href="ca2ae136e4a35d.html">CompletableFuture：异步任务与组合</a></li></ul></details><div class="prose"><h2 id="1.-为什么需要执行器">1. 为什么需要执行器</h2>
+<p>任务提交与线程管理分离：控制线程数、复用平台线程、管理排队/拒绝/关闭。<code>Executor.execute(Runnable)</code> 不直接返回结果；<code>ExecutorService.submit(Callable&lt;T&gt;)</code> 返回 <code>Future&lt;T&gt;</code>。线程池不是容量魔法：无界队列会堆积延迟和内存，有界队列满后需要明确拒绝/背压策略。</p>
+<pre><code class="language-java"><span class="kn">import</span><span class="w"> </span><span class="nn">java.util.concurrent.*</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Main</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">try</span><span class="w"> </span><span class="p">(</span><span class="n">ExecutorService</span><span class="w"> </span><span class="n">pool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Executors</span><span class="p">.</span><span class="na">newFixedThreadPool</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">Future</span><span class="o">&lt;</span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">answer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pool</span><span class="p">.</span><span class="na">submit</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="mi">20</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">22</span><span class="p">);</span>
+<span class="w">            </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="n">answer</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">TimeUnit</span><span class="p">.</span><span class="na">SECONDS</span><span class="p">));</span><span class="w"> </span><span class="c1">// 42</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+<p>Java 21 <code>ExecutorService</code> 实现 <code>AutoCloseable</code>；try-with-resources 的 <code>close()</code> 会启动有序关闭并等待任务完成，长时间/卡住的任务会拖住退出。<code>Future.get(timeout, unit)</code> 超时抛 <code>TimeoutException</code>，<strong>不会自动取消任务</strong>；需要取消时调用 <code>cancel(true)</code> 并让任务正确处理中断。任务内部异常会经 <code>ExecutionException.getCause()</code> 传回；<code>execute</code> 与 <code>submit</code> 的异常呈现方式不同。</p>
+<h2 id="2.-ThreadPoolExecutor-六组核心参数">2. ThreadPoolExecutor 六组核心参数</h2>
+<pre><code class="language-java"><span class="n">ThreadPoolExecutor</span><span class="w"> </span><span class="n">pool</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ThreadPoolExecutor</span><span class="p">(</span>
+<span class="w">    </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="n">TimeUnit</span><span class="p">.</span><span class="na">SECONDS</span><span class="p">,</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="n">ArrayBlockingQueue</span><span class="o">&lt;&gt;</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span>
+<span class="w">    </span><span class="n">Executors</span><span class="p">.</span><span class="na">defaultThreadFactory</span><span class="p">(),</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="n">ThreadPoolExecutor</span><span class="p">.</span><span class="na">CallerRunsPolicy</span><span class="p">());</span>
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>含义</th>
+<th>影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>corePoolSize</code></td>
+<td>常驻的核心线程目标数</td>
+<td>未满时通常优先建线程；默认空闲核心线程不超时</td>
+</tr>
+<tr>
+<td><code>maximumPoolSize</code></td>
+<td>最大平台工作线程数</td>
+<td>队列满后可增到该值</td>
+</tr>
+<tr>
+<td><code>keepAliveTime, unit</code></td>
+<td>非核心空闲线程存活时间</td>
+<td>可配置核心线程也超时</td>
+</tr>
+<tr>
+<td><code>workQueue</code></td>
+<td>等待任务的队列</td>
+<td>容量决定排队与背压；无界队列常使最大线程数形同虚设</td>
+</tr>
+<tr>
+<td><code>threadFactory</code></td>
+<td>创建工作线程</td>
+<td>可设置可识别名称、异常处理等</td>
+</tr>
+<tr>
+<td><code>handler</code></td>
+<td>饱和/关闭时的拒绝策略</td>
+<td>决定失败、丢弃或调用线程执行</td>
+</tr>
+</tbody>
+</table>
+<p>典型流程：未达核心数→建线程；否则尝试入队；队列满且未达最大数→再建线程；都不行→拒绝。<code>ArrayBlockingQueue&lt;&gt;(100)</code> 有界；<code>LinkedBlockingQueue</code> 若不指定容量可非常大；<code>SynchronousQueue</code> 不存任务，要求直接交接给线程。不要用“CPU 核数×2”当所有任务的通用线程数，CPU 任务与阻塞 IO 任务应分别测量。</p>
+<h3 id="拒绝策略">拒绝策略</h3>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>行为</th>
+<th>风险/用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AbortPolicy</code>（默认）</td>
+<td>抛 <code>RejectedExecutionException</code></td>
+<td>明确失败，调用方可处理</td>
+</tr>
+<tr>
+<td><code>CallerRunsPolicy</code></td>
+<td>由提交线程运行任务（若未关闭）</td>
+<td>形成简易背压；调用方延迟上升</td>
+</tr>
+<tr>
+<td><code>DiscardPolicy</code></td>
+<td>静默丢弃</td>
+<td>容易数据丢失</td>
+</tr>
+<tr>
+<td><code>DiscardOldestPolicy</code></td>
+<td>丢最老排队任务再尝试提交</td>
+<td>不适合有序/不可丢任务</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3.-正确关闭与中断">3. 正确关闭与中断</h2>
+<pre><code class="language-java"><span class="n">pool</span><span class="p">.</span><span class="na">shutdown</span><span class="p">();</span><span class="w"> </span><span class="c1">// 停止接收新任务，已提交任务继续</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">pool</span><span class="p">.</span><span class="na">awaitTermination</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="n">TimeUnit</span><span class="p">.</span><span class="na">SECONDS</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">pool</span><span class="p">.</span><span class="na">shutdownNow</span><span class="p">();</span><span class="w"> </span><span class="c1">// 尝试中断正在运行任务，返回尚未开始任务</span>
+<span class="p">}</span>
+</code></pre>
+<p><code>shutdownNow()</code> 不能保证任务一定停止；任务必须响应中断。若等待过程本身被中断，应重新 <code>shutdownNow()</code> 并恢复当前线程的中断标志。业务服务生命周期应显式拥有线程池并在服务停止时关闭，避免每个请求创建一个池。</p>
+<h2 id="4.-Future-与工程限制">4. Future 与工程限制</h2>
+<p><code>Future.get()</code> 会阻塞，必须考虑超时；<code>isDone()</code> 为真可表示成功、失败或取消，不等于成功。<code>invokeAll</code> 批量提交并等待，<code>ExecutorCompletionService</code> 可按<strong>完成顺序</strong>收集结果。任务里访问 <code>ThreadLocal</code> 需清理；如果线程池与数据库连接池配合，线程数量、连接数量和下游限流要一起设置。<code>Executors.newCachedThreadPool()</code> 可增长线程数，阻塞量无界时要谨慎；<code>newFixedThreadPool</code> 使用无界队列，长期高于处理能力的提交同样危险。</p>
+<p>参考：<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html" rel="noopener noreferrer">ExecutorService</a>、<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html" rel="noopener noreferrer">ThreadPoolExecutor</a>。</p>
+<h2 id="相关笔记">相关笔记</h2>
+<ul>
+<li><a href="c7fc841e8c695b.html">Java 内存模型与 happens-before</a></li>
+<li><a href="ca2ae136e4a35d.html">CompletableFuture：异步任务与组合</a></li>
+</ul>
+</div></article></main><aside class="right"><div class="outline"><div class="sidebar-label">ON THIS PAGE</div><a class="toc-h2" href="#1.-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E6%89%A7%E8%A1%8C%E5%99%A8">1. 为什么需要执行器</a><a class="toc-h2" href="#2.-ThreadPoolExecutor-%E5%85%AD%E7%BB%84%E6%A0%B8%E5%BF%83%E5%8F%82%E6%95%B0">2. ThreadPoolExecutor 六组核心参数</a><a class="toc-h3" href="#%E6%8B%92%E7%BB%9D%E7%AD%96%E7%95%A5">拒绝策略</a><a class="toc-h2" href="#3.-%E6%AD%A3%E7%A1%AE%E5%85%B3%E9%97%AD%E4%B8%8E%E4%B8%AD%E6%96%AD">3. 正确关闭与中断</a><a class="toc-h2" href="#4.-Future-%E4%B8%8E%E5%B7%A5%E7%A8%8B%E9%99%90%E5%88%B6">4. Future 与工程限制</a><a class="toc-h2" href="#%E7%9B%B8%E5%85%B3%E7%AC%94%E8%AE%B0">相关笔记</a><div class="sidebar-label backlink-label">BACKLINKS</div><ul><li><a href="c7fc841e8c695b.html">Java 内存模型与 happens-before</a></li><li><a href="ca2ae136e4a35d.html">CompletableFuture：异步任务与组合</a></li></ul></div></aside></div>
+<footer><span>© 2026 Mersolceil</span><span>Built with Markdown · <a href="https://github.com/Mersolceil">GitHub</a></span></footer>
+<dialog id="search"><div class="search-head"><input id="query" aria-label="搜索关键词" placeholder="搜索标题或正文…"><button id="search-close" aria-label="关闭搜索">Esc</button></div><div id="results"></div></dialog></body></html>
