@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="一次关于 AI 辅助开发、开源贡献与学习习惯的个人反思。"><meta property="og:title" content="AI 让我失去了对代码的掌控能力 · Mersolceil"><meta property="og:type" content="article"><meta property="og:description" content="一次关于 AI 辅助开发、开源贡献与学习习惯的个人反思。"><link rel="canonical" href="https://mersolceil.top/blog/ai-code-ownership.html"><meta property="og:url" content="https://mersolceil.top/blog/ai-code-ownership.html"><meta name="referrer" content="no-referrer"><meta name="robots" content="index,follow"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><title>AI 让我失去了对代码的掌控能力 · Mersolceil</title><script>try{document.documentElement.dataset.theme=localStorage.getItem('mersolceil-theme-v2')||'dark'}catch(e){}</script><link rel="stylesheet" href="../assets/style.css?v=ed72c6d0a9"><style>.blog-layout{max-width:950px;margin:auto;padding:38px 22px 70px}.blog-article{max-width:720px;margin:0 auto}.blog-top{font-size:13px;color:var(--muted);margin-bottom:30px;display:flex;gap:15px;align-items:center}.blog-top a:hover{color:var(--accent)}.blog-title{font-size:clamp(32px,5vw,46px);letter-spacing:-.055em;line-height:1.24;margin:10px 0 12px}.blog-meta{font-size:13px;color:var(--meta);margin-bottom:26px}.blog-deck{font-size:15px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:27px}.blog-prose{font-size:16px;line-height:1.9;letter-spacing:.015em;color:var(--reading)}.blog-prose h2{font-size:23px;letter-spacing:-.03em;margin:38px 0 14px}.blog-prose p{margin:0 0 17px}.blog-prose ul{padding-left:22px;margin-bottom:20px}.blog-prose li{margin:8px 0}.blog-prose strong{color:var(--heading);font-weight:680}.blog-outline{padding:12px 15px;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:13px;margin-bottom:30px}.blog-outline summary{cursor:pointer;color:var(--muted)}.blog-outline ol{padding-left:23px;margin-bottom:0}.blog-outline a:hover{color:var(--accent)}.blog-note{border-top:1px solid var(--line);padding-top:18px;margin-top:36px;font-size:12px;color:var(--meta)}.blog-list{max-width:720px;margin:auto}.blog-list .blog-title{margin-top:14px}.blog-card{display:block;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:21px;margin-top:26px}.blog-card:hover{border-color:var(--accent)}.blog-card h2{font-size:21px;margin:8px 0}.blog-card p{font-size:14px;color:var(--muted);margin-bottom:10px}.blog-card .blog-meta{margin-bottom:0}.blog-card span:last-child{color:var(--accent);font-size:13px}@media(max-width:680px){.blog-layout{padding:24px 17px 45px}.blog-prose{font-size:15px;line-height:1.85}.blog-prose h2{font-size:21px}.blog-title{font-size:33px}.blog-top{margin-bottom:22px}} </style></head>
+<body><header><div class="header-inner"><a class="wordmark" href="../index.html">Mersolceil</a><nav aria-label="站点导航"><a href="../index.html">Home</a><a href="../notes.html">Notes</a><a href="../roadmap.html">Roadmap</a><a href="../blog.html" aria-current="page">Blog</a><a href="../index.html#projects">Projects</a></nav><div class="tools"><button id="blog-theme" aria-label="切换主题">☼</button></div></div></header>
+<main class="blog-layout" id="main"><article class="blog-article"><div class="blog-top"><a href="../blog.html">← 全部博客</a><span>个人思考 · 01</span></div><div class="tag-row"><span>AI</span><span>开源</span><span>学习反思</span></div><h1 class="blog-title">AI 让我失去了对代码的掌控能力</h1><p class="blog-meta">Mersolceil · <time datetime="2026-12-27">2026 年 12 月 27 日</time></p><p class="blog-deck">一次关于 AI 辅助开发、开源贡献与学习习惯的个人反思。</p><details class="blog-outline"><summary>文章目录</summary><ol><li><a href="#section-1">起因：我该怎么花光这些额度？</a></li><li><a href="#section-2">转折：越来越高效，越来越失控</a></li><li><a href="#section-3">反思：被放大的不只是能力</a></li><li><a href="#section-4">学习也是如此</a></li><li><a href="#section-5">写在最后</a></li></ol></details><div class="blog-prose"><h2 id="section-1">起因：我该怎么花光这些额度？</h2>
+<p>这几天，Tibo 连续几次重置了额度。为了不让它们浪费，我开始琢磨，到底该怎么消耗掉这些 token？是拿自己的项目来挥霍，还是做一堆没用的 AI 教材 slop，配个音，再拿去 B 站引流？</p>
+<p>一开始，我尝试做一个开源的 macOS 输入法。迭代了好几版，发现额度还是消耗得很少。恰好群里有人提到，他在 SGLang 提交的 PR 还没被合并，我就想：那干脆做开源贡献吧！</p>
+<p>于是，我开始用 6.3 Astra 扫描 issue、寻找合适的贡献机会，也一再强调不要产出 slop：提交 PR 前要阅读项目的贡献指南，最后一定要由我亲自审查。</p>
+<p>最初，我把范围局限在 AI Agent 领域。那个时候，AI 写出的代码我还能看懂，PR 中的 diff 我也能够理解。面对一个 issue，我甚至可以和 AI 一起讨论修改方案。</p>
+<h2 id="section-2">转折：越来越高效，越来越失控</h2>
+<p>但是，太慢了。</p>
+<p>我开始迭代工作流。第一套方案是让主 Astra 智能体在一个对话中调度多个 Luna 子智能体，子智能体负责搜索和测试，主智能体负责判断选题、开发和修改。</p>
+<p>后来，我发现这种设计过于耦合，不利于维护，也不方便在不同对话之间同步。于是，我又迭代出一套自认为更完美的方案：</p>
+<ul><li>由 Dot 负责协调多个智能体，低成本模型并行寻找选题。</li><li>对搜索结果进行分级，区分可采纳的问题和不适合继续的问题。</li><li>对可采纳的任务，调度更高能力的模型进行开发和验证。</li><li>我的工作只剩下审批 PR、查看 diff，以及收取进度汇报。</li></ul>
+<p>问题就出在这里。</p>
+<p>很快，我的 PR 不再局限于 AI Agent，还扩展到了 AI Infra、系统软件、AI Compiler，甚至传统编译器。当时我很兴奋：我草，我居然能凭借 AI 在这些领域做出贡献了！</p>
+<p>于是，我开始疯狂堆 PR。</p>
+<p>但很显然，代码已经失控了。我只是一个大二学生，连编译原理都还没学过；AI Infra 方面，也只是用 CUDA 或 Triton 写过一些算子。那些看起来挺复杂的改动，并不意味着我真的具备了相应的能力。</p>
+<h2 id="section-3">反思：被放大的不只是能力</h2>
+<p>如果一段代码的作者不能理解它，也无法对技术方案做出合适的判断，那么，即便 AI 生成的改动看起来很像回事，这个 PR 也可能给社区维护者带来负担。</p>
+<p>它或许会被忽略、被关闭，甚至让贡献者失去维护者的信任。更让我难受的是，当成千上万个像我一样的人涌进开源社区时，真正想学习、想贡献的新手，也可能因此被忽视、被劝退。</p>
+<p>经历了这一天多的尝试，我深感内疚。我应该在发现自己失去对代码掌控能力的那一刻就停下来。自己的仓库可以用来试错，但不能把未经自己理解和验证的东西到处分散，让其他人替我收拾。</p>
+<p>AI 的到来确实给我们加上了数不清的 buff，无论是程序员还是普通人。但它也给人带来一种错觉：我似乎真的掌握了这些知识，似乎无所不能。</p>
+<p>这种自傲，让我既失去了对自己能力边界的判断，也失去了对 AI 的敬畏。</p>
+<p>说实话，我真感觉很羞愧。</p>
+<h2 id="section-4">学习也是如此</h2>
+<p>仔细想想，这种情况其实不只发生在编程和开源上。</p>
+<p>从这学期开始，我也逐渐把作业和学习交给了 AI。老师发布作业，GPT 帮我写，我看一遍觉得没问题，就交上去。需要手写的内容，我甚至只是让它整理成方便誊抄的格式，再抄一遍。</p>
+<p>临时测验前，我会让 AI 带着我突击。虽然过程有些烧心，但考试也勉强过得去。</p>
+<p>如今，距离期末只剩一周，我又开始让 AI 带我速通。但我发现，期中时临时掌握的东西，现在几乎忘得一干二净。</p>
+<p><strong>AI 会的，只是 AI 会的。</strong></p>
+<p>数电、离散数学、CSAPP、数据结构，我都还有很多没弄明白的地方。Infra 学到一半退缩了，后端刚学完 Java 也不想继续。</p>
+<p>我似乎越来越浮躁了。一个小时速通不了，就想放弃；稍微长一点的文章，也只想丢给 AI 总结，自己坐等结果。</p>
+<p>这真的对吗？</p>
+<p>或许，AI 时代的大学教育确实需要改变。AI 也确实帮助了我很多。但半年过去，回头看自己真正学到了什么，我还是感到很挫败。</p>
+<p>至于接下来该怎么做，我暂时还没有答案。写下这些，也只是想记录此刻的一点碎碎念。</p>
+<h2 id="section-5">写在最后</h2>
+<p>讲了这么多，我想说的其实就一句话：</p>
+<p><strong>在自娱自乐的地方拉拉屎就行了，不要在大庭广众之下脱裤子！</strong></p></div><p class="blog-note">原文由作者撰写，AI 辅助排版与文字润色。</p></article></main>
+<footer><span>© 2026 Mersolceil</span><span><a href="../index.html">首页</a> · <a href="../blog.html">博客</a></span></footer>
+<script>document.getElementById('blog-theme').addEventListener('click',()=>{const root=document.documentElement;root.dataset.theme=root.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('mersolceil-theme-v2',root.dataset.theme)}catch(e){}})</script></body></html>
