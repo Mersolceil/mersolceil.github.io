@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>长期贡献者路线图 · Mersolceil</title>
+<meta name="description" content="从真实用户到长期开源贡献者，围绕 GPU 监控、单卡推理和编译器的交互式中文学习地图。">
+<link rel="canonical" href="https://mersolceil.top/oss-roadmap.html">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><meta name="referrer" content="no-referrer">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('mersolceil-theme-v2')||'dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css?v=ed72c6d0a9">
+<link rel="stylesheet" href="assets/oss-roadmap.css?v=1">
+<script defer src="assets/oss-roadmap.js?v=1"></script>
+</head>
+<body class="oss-page"><header><div class="header-inner">
+<a class="wordmark" href="index.html">Mersolceil</a><nav aria-label="站点导航"><a href="index.html">首页</a><a href="notes.html">笔记</a><a href="roadmap.html">路线图</a><a href="agent-backend-30d.html">智能体与后端</a></nav><div class="tools"><button id="oss-theme" aria-label="切换深浅主题" title="切换主题">☼</button></div>
+</div></header>
+<main class="oss-main">
+<div class="oss-crumb"><a href="roadmap.html">← 返回学习路线</a><span>长期工程实践</span></div>
+<section class="oss-hero">
+<div><span class="oss-eyebrow">开源 · 工程 · 长期主义</span><h1>从使用者<br>到可信赖的<span>贡献者。</span></h1><p>以真实问题为起点，把 GPU 监控、模型推理实验与编译器学习连接起来。按依赖选择节点，不用把三条路线全部学完才开始实践。</p></div>
+<aside class="oss-overview"><div class="oss-overview-head"><small>推荐起步</small><span>核心 40 小时</span></div><strong>工程基础 × GPU 监控</strong><p>优先在一个子系统建立能力；单卡推理提供真实需求，编译器作为长期进阶。</p><div class="oss-progress-track"><div id="oss-progress-bar"></div></div><div class="oss-progress-text"><span id="oss-progress">尚未记录进度</span><small>仅当前浏览器</small></div></aside>
+</section>
+<section class="oss-section" aria-labelledby="map-title">
+<div class="oss-heading"><div><h2 id="map-title">技能依赖地图</h2><p>点击任意节点查看学习目标、中文资料、动手任务与验收。连线表示推荐前置，可从熟悉的分支进入。</p></div><div class="oss-view-switch" aria-label="呈现方式"><button id="map-view" aria-pressed="true">依赖地图</button><button id="list-view" aria-pressed="false">资源清单</button></div></div>
+<div class="oss-toolbar"><div class="oss-filters" aria-label="方向筛选"><button data-track="all" aria-pressed="true">全部</button><button data-track="core" aria-pressed="false">工程基础</button><button data-track="monitor" aria-pressed="false">GPU 监控</button><button data-track="inference" aria-pressed="false">模型推理</button><button data-track="compiler" aria-pressed="false">编译器</button></div><input id="oss-search" type="search" placeholder="搜索知识点、资源" aria-label="搜索知识点与资源"><button id="oss-reset" type="button">重置筛选</button></div>
+<div class="oss-map-note"><span><i class="oss-dot ready"></i> 可开始</span><span><i class="oss-dot next"></i> 建议先补前置</span><span><i class="oss-dot done"></i> 已验收</span><span class="oss-line-note">实线：同方向依赖 · 虚线：跨方向依赖</span></div>
+<div id="oss-graph-view" class="oss-map-scroll" tabindex="0" aria-label="可横向滚动的依赖地图">
+<div class="oss-graph" id="oss-graph"><svg id="oss-edges" aria-hidden="true"></svg></div>
+</div><div id="oss-list" hidden></div>
+<p id="oss-filter-result" role="status" class="oss-filter-result"></p>
+<noscript><p>开启 JavaScript 以使用交互式路线图；可先阅读下方实践原则与中文资料。</p><ul><li><a href="https://opensource.guide/zh-hans/how-to-contribute/">如何为开源做贡献</a></li><li><a href="https://docs.hpc.sjtu.edu.cn/app/compilers_and_languages/nvitop.html">GPU 监控入门</a></li><li><a href="https://namiai.tech/map/">大模型学习路线</a></li><li><a href="https://github.com/KEKE046/mlir-tutorial">MLIR 实战教程</a></li></ul></noscript>
+</section>
+<section class="oss-section">
+<div class="oss-heading"><div><h2>用一个项目连接三条路线</h2><p>建议先完成能够复现的实验，再考虑上游贡献；不以提交数量为目标。</p></div></div>
+<div class="oss-outcomes">
+<article><span class="oss-step">01 · 第 1 周</span><h3>真实使用</h3><p>运行 GPU 监控工具和小规模推理，记录资源消耗。了解采样周期和指标含义。</p><strong>产物：一份可以重跑的观测记录。</strong></article>
+<article><span class="oss-step">02 · 第 2–4 周</span><h3>深耕子系统</h3><p>完成工程基础与监控主线约 40 小时。独立梳理调用链、失败行为和测试策略。</p><strong>产物：源码笔记、最小复现和回归测试。</strong></article>
+<article><span class="oss-step">03 · 第 2 个月起</span><h3>长期参与</h3><p>依据真实需求选择推理或编译器进阶，处理评审、帮助用户，逐步参与设计讨论。</p><strong>产物：可验证贡献与技术文章，不保证维护权限。</strong></article>
+</div>
+</section>
+<section class="oss-section oss-rules">
+<h2>投稿前的六道检查</h2><p>真实使用 → 最小复现 → 理解根因 → 聚焦修复 → 自己验证 → 简洁沟通。任何一项不满足，就先留在本地。</p>
+<ul><li>阅读上游贡献规则、许可证和人工智能使用政策；如实披露，不替他人承担声明。</li><li>检查已有问题、修复和认领，避免重复劳动；设计方向不明时先讨论。</li><li>说明预期与实际行为、环境版本、对照证据；模拟验证与实机结果必须区分。</li><li>两句话讲清问题与方案，补上必要证据；不以行数、额度、提交数量衡量价值。</li><li>亲自阅读每处关键改动，能解释权衡，遵守向后兼容；检查测试与构建状态。</li><li>尊重维护者的优先级与时间；等待审查期间继续学习，不刷屏催促。</li></ul>
+<div class="oss-ref"><a href="https://opensource.guide/zh-hans/how-to-contribute/" target="_blank" rel="noopener noreferrer">开源贡献指南（简体中文） ↗</a><a href="https://st0012.dev/zh-tw/building-a-career-with-open-source/" target="_blank" rel="noopener noreferrer">从使用者到维护者（繁体中文） ↗</a><a href="https://developers.google.com/open-source/gsoc/faq?hl=zh-CN" target="_blank" rel="noopener noreferrer">谷歌编程之夏官方常见问题 ↗</a></div>
+<p class="oss-fine">学习路线和时长均为建议，并非已完成的经历或录取承诺。选择组织须以当年公布的名单及资格为准。资料选择中文正文或中文教程；特定项目源码本身可能采用英文标识，页面提供中文阅读任务，不以英文资料替代。</p>
+</section>
+<footer class="oss-footer"><a href="index.html">Mersolceil</a><span>学习记录保存在本地，不上传、不公开。</span><button id="oss-reset-progress">清空本地进度</button></footer>
+</main>
+<dialog id="oss-detail" aria-labelledby="oss-detail-title">
+<button id="oss-close" class="oss-close" aria-label="关闭节点详情">×</button>
+<div id="oss-detail-body"></div>
+</dialog>
+</body></html>
